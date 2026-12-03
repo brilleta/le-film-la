@@ -6,7 +6,7 @@ import type { SearchStats } from './types'
 /**
  * - `connecting` : flux en cours d'ouverture (ou reconnexion automatique d'EventSource)
  * - `live` : snapshots reçus en direct par SSE
- * - `warming` : le back répond, mais Kafka Streams démarre encore (après un réveil de Render)
+ * - `warming` : le back répond, mais Kafka Streams démarre encore (après un redémarrage du back)
  * - `polling` : le flux n'a rien livré, repli sur une lecture périodique
  */
 export type LiveStatus = 'connecting' | 'live' | 'warming' | 'polling'

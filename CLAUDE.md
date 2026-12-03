@@ -2,7 +2,7 @@
 
 Appli de recherche de films et séries avec deux modes : classique et IA (description approximative).
 Titre accueil : "Mais Si ! Le film là !" — slogan : "Décris-le mal, on le trouve quand même."
-Le back Spring Boot est dans un repo séparé. Déploiement : Render Static Site (rewrite `/api/*` vers le back) ; voir `render.yaml`. `Dockerfile` et `nginx/` restent pour Coolify ou un test local.
+Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le `docker-compose.prod.yml` du dépôt back construit ce dépôt (branche `main`) avec `Dockerfile` + `nginx/` (nginx proxifie `/api` vers `back:8080`, Traefik devant pour le HTTPS) ; un push sur `main` redéploie via le webhook Dokploy.
 
 ## Stack
 - Vite + React + TypeScript strict, pnpm
