@@ -29,7 +29,9 @@ docker build -t le-film-la .
 docker run -p 8000:80 --network <réseau-du-back> -e BACKEND_URL=http://<service-back>:8080 le-film-la
 ```
 
-Le front et le back doivent être sur le même réseau Docker défini par l'utilisateur (c'est le cas sur Coolify) : nginx utilise son DNS interne.
+Le front et le back doivent être sur le même réseau Docker défini par l'utilisateur : nginx utilise son DNS interne.
+
+En prod, l'image est construite et lancée par le `docker-compose.prod.yml` du dépôt back, déployé par Dokploy sur un VPS (`BACKEND_URL=http://back:8080`, domaine et HTTPS sur ce service via Traefik). Un push sur `main` redéploie l'appli grâce au webhook Dokploy du dépôt.
 
 ---
 
