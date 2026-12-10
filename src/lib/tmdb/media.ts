@@ -68,6 +68,15 @@ export function searchResultsToPeople(results: TmdbSearchResult[]): PersonSummar
     }))
 }
 
+/**
+ * L'ordre des recommandations TMDB met souvent en tête des titres obscurs (Paycheck avant Minority Report
+ * pour Inception) : les plus votés d'abord donne des suggestions plus parlantes.
+ */
+function similarTitles(results: (TmdbSearchResult & { vote_count?: number })[] = []) {
+  const votes = (result: { vote_count?: number }) => result.vote_count ?? 0
+  return searchResultsToMedia(results.toSorted((a, b) => votes(b) - votes(a)))
+}
+
 export function movieDetails(movie: TmdbMovieDetails): MediaDetails {
   return {
     ...movieSummary(movie),
@@ -75,10 +84,12 @@ export function movieDetails(movie: TmdbMovieDetails): MediaDetails {
     genres: movie.genres,
     credits: movie.credits,
     videos: movie.videos,
+    watch_providers: movie.watch_providers ?? null,
     runtime: movie.runtime,
     seasons: null,
     episodes: null,
     createdBy: [],
+    similar: similarTitles(movie.recommendations?.results),
   }
 }
 
@@ -89,9 +100,11 @@ export function tvDetails(tv: TmdbTvDetails): MediaDetails {
     genres: tv.genres,
     credits: tv.credits,
     videos: tv.videos,
+    watch_providers: tv.watch_providers ?? null,
     runtime: null,
     seasons: tv.number_of_seasons,
     episodes: tv.number_of_episodes,
     createdBy: tv.created_by ?? [],
+    similar: similarTitles(tv.recommendations?.results),
   }
 }
