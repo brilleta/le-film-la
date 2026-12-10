@@ -142,8 +142,8 @@ export interface MediaSummary {
   vote_average: number
   /** Recherche IA uniquement : pourquoi ce titre correspond à la description. */
   reason?: string
-  /** Filmographie d'une personne uniquement : son ou ses rôles dans ce titre. */
-  role?: string
+  /** Ligne secondaire de la carte : rôle(s) dans une filmographie, date de visionnage dans Ma liste… */
+  subtitle?: string
 }
 
 export interface MediaDetails extends MediaSummary, TmdbDetails {

@@ -27,6 +27,7 @@ export const currentUserOptions = () =>
 function clearUserScopedQueries(queryClient: QueryClient) {
   queryClient.removeQueries({ queryKey: ['ai-search'] })
   queryClient.removeQueries({ queryKey: ['admin'] })
+  queryClient.removeQueries({ queryKey: ['my-list'] })
 }
 
 /** Les mutations d'auth gèrent elles-mêmes leurs 401 (identifiants invalides). */

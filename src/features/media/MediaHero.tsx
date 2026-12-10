@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { pageBackdropVariants, pageItemVariants } from '@/lib/motion'
 import { backdropUrl } from '@/lib/tmdb/images'
 import type { MediaDetails } from '@/lib/tmdb/types'
+import { MyListButtons } from '@/features/my-list/MyListButtons'
 import { keyCrew } from './keyCrew'
 import { MediaPoster } from './MediaPoster'
 
@@ -77,6 +78,8 @@ export function MediaHero({ media }: { media: MediaDetails }) {
             ))}
           </ul>
         )}
+
+        <MyListButtons type={media.mediaType} tmdbId={media.id} title={media.title} />
 
         {crew.length > 0 && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
