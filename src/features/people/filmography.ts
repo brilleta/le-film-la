@@ -35,7 +35,7 @@ function groupByTitle<T extends TmdbPersonCredit>(credits: T[], labelOf: (credit
   }
 
   return [...byTitle.values()]
-    .map(({ entry, labels }) => ({ ...entry, role: labels.size > 0 ? [...labels].join(' / ') : undefined }))
+    .map(({ entry, labels }) => ({ ...entry, subtitle: labels.size > 0 ? [...labels].join(' / ') : undefined }))
     .sort((a, b) => b.voteCount - a.voteCount)
 }
 

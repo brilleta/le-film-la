@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Activity, ChevronDown, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react'
+import { Activity, Bookmark, ChevronDown, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -90,6 +90,12 @@ function UserMenu({ user }: { user: User }) {
           <Link to="/account">
             <UserRound aria-hidden="true" />
             Mon compte
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/my-list">
+            <Bookmark aria-hidden="true" />
+            Ma liste
           </Link>
         </DropdownMenuItem>
         {isAdmin && (

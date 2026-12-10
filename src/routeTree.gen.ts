@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedMyListRouteImport } from './routes/_authenticated/my-list'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestRegisterRouteImport } from './routes/_guest/register'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
@@ -42,6 +43,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMyListRoute = AuthenticatedMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const GuestLoginRoute = GuestLoginRouteImport.update({
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/my-list': typeof AuthenticatedMyListRoute
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/my-list': typeof AuthenticatedMyListRoute
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/_guest': typeof GuestRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/my-list': typeof AuthenticatedMyListRoute
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/my-list'
     | '/login'
     | '/register'
     | '/movie/$id'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/my-list'
     | '/login'
     | '/register'
     | '/movie/$id'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/_guest'
     | '/_authenticated/account'
     | '/_authenticated/admin'
+    | '/_authenticated/my-list'
     | '/_guest/login'
     | '/_guest/register'
     | '/movie/$id'
@@ -195,6 +207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/my-list': {
+      id: '/_authenticated/my-list'
+      path: '/my-list'
+      fullPath: '/my-list'
+      preLoaderRoute: typeof AuthenticatedMyListRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_guest/login': {
       id: '/_guest/login'
       path: '/login'
@@ -243,12 +262,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedMyListRoute: typeof AuthenticatedMyListRoute
   AuthenticatedAdminStatsRoute: typeof AuthenticatedAdminStatsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedMyListRoute: AuthenticatedMyListRoute,
   AuthenticatedAdminStatsRoute: AuthenticatedAdminStatsRoute,
 }
 

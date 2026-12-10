@@ -3,6 +3,7 @@ import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { BackButton } from '@/components/BackButton'
+import { CommunityReviews } from '@/features/community/CommunityReviews'
 import { ErrorState } from '@/components/ErrorState'
 import { movieContentVariants, pageItemVariants } from '@/lib/motion'
 import { mediaDetailsOptions } from '@/lib/api'
@@ -46,6 +47,9 @@ export function MediaDetailPage({ mediaType, id }: { mediaType: MediaType; id: n
             <CastList cast={media.credits.cast} />
           </motion.div>
         )}
+        <motion.div variants={pageItemVariants}>
+          <CommunityReviews type={media.mediaType} tmdbId={media.id} />
+        </motion.div>
         {media.similar.length > 0 && (
           <motion.div variants={pageItemVariants}>
             <SimilarTitles titles={media.similar} />
