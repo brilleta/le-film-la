@@ -1,6 +1,7 @@
 import type {
   MediaDetails,
   MediaSummary,
+  PersonSummary,
   TmdbMovie,
   TmdbMovieDetails,
   TmdbSearchResult,
@@ -41,6 +42,30 @@ export function searchResultsToMedia(results: TmdbSearchResult[]): MediaSummary[
     if (result.media_type === 'tv') return tvSummary(result)
     return []
   })
+}
+
+const MAX_PEOPLE = 6
+/**
+ * Popularité TMDB minimale : « dune » renvoie des homonymes à 0,4 qui passeraient avant les films Dune,
+ * alors que Juliette Binoche est à 3,3 et Glenn Ford à 1,7 (relevés de décembre 2026).
+ */
+const MIN_PERSON_POPULARITY = 1
+
+/** Personnes de la recherche multi, les plus connues d'abord, sans les homonymes obscurs. */
+export function searchResultsToPeople(results: TmdbSearchResult[]): PersonSummary[] {
+  return results
+    .flatMap((result) => (result.media_type === 'person' ? [result] : []))
+    .filter((person) => person.popularity >= MIN_PERSON_POPULARITY)
+    .sort((a, b) => b.popularity - a.popularity)
+    .slice(0, MAX_PEOPLE)
+    .map((person) => ({
+      id: person.id,
+      name: person.name,
+      profile_path: person.profile_path,
+      gender: person.gender,
+      known_for_department: person.known_for_department,
+      knownFor: (person.known_for ?? []).slice(0, 3).map((title) => (title.media_type === 'movie' ? title.title : title.name)),
+    }))
 }
 
 export function movieDetails(movie: TmdbMovieDetails): MediaDetails {

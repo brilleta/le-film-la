@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { movieDetails, searchResultsToMedia, tvDetails } from '@/lib/tmdb/media'
+import { movieDetails, searchResultsToMedia, searchResultsToPeople, tvDetails } from '@/lib/tmdb/media'
 import type {
   MediaDetails,
   MediaType,
@@ -94,7 +94,7 @@ export const searchMediaOptions = (query: string) =>
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ q: query })
       const response = await apiFetch<PagedResponse<TmdbSearchResult>>(`/api/movies/search?${params}`, { signal })
-      return { ...response, results: searchResultsToMedia(response.results) }
+      return { ...response, results: searchResultsToMedia(response.results), people: searchResultsToPeople(response.results) }
     },
     enabled: query.length > 0,
     placeholderData: keepPreviousData,

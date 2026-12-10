@@ -63,7 +63,30 @@ export interface TmdbTv extends TmdbTitle {
 export type TmdbSearchResult =
   | (TmdbMovie & { media_type: 'movie' })
   | (TmdbTv & { media_type: 'tv' })
-  | { media_type: 'person'; id: number }
+  | TmdbSearchPerson
+
+export interface TmdbSearchPerson {
+  media_type: 'person'
+  id: number
+  name: string
+  profile_path: string | null
+  /** 0 = non renseigné, 1 = femme, 2 = homme, 3 = non binaire. */
+  gender: number
+  known_for_department: string | null
+  popularity: number
+  known_for?: ((TmdbMovie & { media_type: 'movie' }) | (TmdbTv & { media_type: 'tv' }))[]
+}
+
+/** Personne trouvée par la recherche, prête à afficher. */
+export interface PersonSummary {
+  id: number
+  name: string
+  profile_path: string | null
+  gender: number
+  known_for_department: string | null
+  /** Deux ou trois titres qui l'ont fait connaître. */
+  knownFor: string[]
+}
 
 interface TmdbDetails {
   tagline: string

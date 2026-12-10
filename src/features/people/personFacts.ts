@@ -34,7 +34,7 @@ export function deathLine(person: TmdbPerson) {
 }
 
 /** TMDB renvoie le métier principal en anglais, même en fr-FR. */
-export function departmentLabel(person: TmdbPerson) {
+export function departmentLabel(person: Pick<TmdbPerson, 'known_for_department' | 'gender'>) {
   switch (person.known_for_department) {
     case 'Acting':
       return person.gender === 1 ? 'Actrice' : person.gender === 2 ? 'Acteur' : 'Interprétation'
