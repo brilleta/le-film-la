@@ -113,6 +113,7 @@ interface TmdbDetails {
   videos: { results: Video[] }
   /** Ajouté par le back : offres françaises, ou null. */
   watch_providers: WatchProviders | null
+  recommendations?: { results: (TmdbSearchResult & { vote_count?: number })[] }
 }
 
 export interface TmdbMovieDetails extends TmdbMovie, TmdbDetails {
@@ -153,6 +154,8 @@ export interface MediaDetails extends MediaSummary, TmdbDetails {
   episodes: number | null
   /** Séries uniquement (vide pour un film). */
   createdBy: PersonRef[]
+  /** Titres recommandés par TMDB pour ce titre. */
+  similar: MediaSummary[]
 }
 
 /* Personne (GET /api/people/{id}) : TMDB /person/{id} avec combined_credits. */

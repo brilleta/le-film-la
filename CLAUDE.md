@@ -27,6 +27,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 ## Contrat d'API du back
 - `GET /api/movies/search?q=` (films, séries et personnes, `media_type`) / `GET /api/movies/{type}/{id}` (type = `movie` | `tv`) / `GET /api/trending`
 - Fiche : `watch_providers` (ajouté par le back) = offres France `{ link, flatrate?, free?, ads?, rent?, buy? }` ou `null` → `WatchProviders` (Abonnement, Gratuit, Location, Achat, mention « Données JustWatch » obligatoire)
+- Fiche : `recommendations` TMDB → `MediaDetails.similar` (`similarTitles` : triés par nombre de votes, l'ordre TMDB étant peu parlant) → `SimilarTitles` (10 cartes) en bas de la fiche
 - `GET /api/people/{id}` → `TmdbPerson` (TMDB `/person/{id}` + `combined_credits` ; `biography_language: "en"` quand le back a pris la biographie anglaise) ; 404 `NOT_FOUND`
 - `POST /api/ai/search` `{ "description" }` (connecté + `aiAccess = GRANTED`, sinon 401 ou 403 `AI_ACCESS_REQUIRED`) → `{ "results": [{ "tmdbId", "type", "title", "year", "posterPath", "voteAverage", "reason" }] }`
 - Erreurs : `{ "error", "message" }` (dont dépassement de la limite de requêtes)
