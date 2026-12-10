@@ -17,6 +17,19 @@ export interface CastMember {
   profile_path: string | null
 }
 
+export interface CrewMember {
+  id: number
+  name: string
+  job: string
+  department: string
+}
+
+/** Personne liée à un titre sans rôle ni poste détaillé (créateurs d'une série). */
+export interface PersonRef {
+  id: number
+  name: string
+}
+
 export interface Video {
   id: string
   key: string
@@ -50,12 +63,35 @@ export interface TmdbTv extends TmdbTitle {
 export type TmdbSearchResult =
   | (TmdbMovie & { media_type: 'movie' })
   | (TmdbTv & { media_type: 'tv' })
-  | { media_type: 'person'; id: number }
+  | TmdbSearchPerson
+
+export interface TmdbSearchPerson {
+  media_type: 'person'
+  id: number
+  name: string
+  profile_path: string | null
+  /** 0 = non renseigné, 1 = femme, 2 = homme, 3 = non binaire. */
+  gender: number
+  known_for_department: string | null
+  popularity: number
+  known_for?: ((TmdbMovie & { media_type: 'movie' }) | (TmdbTv & { media_type: 'tv' }))[]
+}
+
+/** Personne trouvée par la recherche, prête à afficher. */
+export interface PersonSummary {
+  id: number
+  name: string
+  profile_path: string | null
+  gender: number
+  known_for_department: string | null
+  /** Deux ou trois titres qui l'ont fait connaître. */
+  knownFor: string[]
+}
 
 interface TmdbDetails {
   tagline: string
   genres: Genre[]
-  credits: { cast: CastMember[] }
+  credits: { cast: CastMember[]; crew: CrewMember[] }
   videos: { results: Video[] }
 }
 
@@ -64,6 +100,7 @@ export interface TmdbMovieDetails extends TmdbMovie, TmdbDetails {
 }
 
 export interface TmdbTvDetails extends TmdbTv, TmdbDetails {
+  created_by: PersonRef[]
   number_of_seasons: number
   number_of_episodes: number
 }
@@ -84,6 +121,8 @@ export interface MediaSummary {
   vote_average: number
   /** Recherche IA uniquement : pourquoi ce titre correspond à la description. */
   reason?: string
+  /** Filmographie d'une personne uniquement : son ou ses rôles dans ce titre. */
+  role?: string
 }
 
 export interface MediaDetails extends MediaSummary, TmdbDetails {
@@ -92,4 +131,38 @@ export interface MediaDetails extends MediaSummary, TmdbDetails {
   /** Séries uniquement. */
   seasons: number | null
   episodes: number | null
+  /** Séries uniquement (vide pour un film). */
+  createdBy: PersonRef[]
+}
+
+/* Personne (GET /api/people/{id}) : TMDB /person/{id} avec combined_credits. */
+
+interface TmdbPersonCreditBase {
+  /** Genres TMDB : 10767 = talk-show, 10763 = actualités. */
+  genre_ids: number[]
+  vote_count: number
+  popularity: number
+}
+
+export type TmdbPersonCredit = TmdbPersonCreditBase &
+  ((TmdbMovie & { media_type: 'movie' }) | (TmdbTv & { media_type: 'tv' }))
+
+export type TmdbCastCredit = TmdbPersonCredit & { character?: string }
+
+export type TmdbCrewCredit = TmdbPersonCredit & { job: string; department: string }
+
+export interface TmdbPerson {
+  id: number
+  name: string
+  biography: string
+  /** Ajouté par le back : "en" quand la biographie française était vide. */
+  biography_language?: 'en'
+  birthday: string | null
+  deathday: string | null
+  place_of_birth: string | null
+  /** 0 = non renseigné, 1 = femme, 2 = homme, 3 = non binaire. */
+  gender: number
+  known_for_department: string | null
+  profile_path: string | null
+  combined_credits: { cast: TmdbCastCredit[]; crew: TmdbCrewCredit[] }
 }

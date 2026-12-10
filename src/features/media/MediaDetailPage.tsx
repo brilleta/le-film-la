@@ -1,10 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useCanGoBack, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
+import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
+import { BackButton } from '@/components/BackButton'
 import { ErrorState } from '@/components/ErrorState'
-import { Button } from '@/components/ui/button'
 import { movieContentVariants, pageItemVariants } from '@/lib/motion'
 import { mediaDetailsOptions } from '@/lib/api'
 import type { MediaType } from '@/lib/tmdb/types'
@@ -44,29 +43,6 @@ export function MediaDetailPage({ mediaType, id }: { mediaType: MediaType; id: n
         )}
       </motion.div>
     </>
-  )
-}
-
-function BackButton() {
-  const router = useRouter()
-  const canGoBack = useCanGoBack()
-
-  if (canGoBack) {
-    return (
-      <Button variant="ghost" size="sm" onClick={() => router.history.back()}>
-        <ArrowLeft aria-hidden="true" />
-        Retour
-      </Button>
-    )
-  }
-
-  return (
-    <Button asChild variant="ghost" size="sm">
-      <Link to="/" search={{ q: '', mode: 'classic' }}>
-        <ArrowLeft aria-hidden="true" />
-        Accueil
-      </Link>
-    </Button>
   )
 }
 

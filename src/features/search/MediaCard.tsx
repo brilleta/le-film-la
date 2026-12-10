@@ -67,6 +67,7 @@ export function MediaCard({ media }: { media: MediaSummary }) {
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h2 className="line-clamp-2 text-sm font-medium">{media.title}</h2>
         {media.reason && <p className="pb-1 text-xs text-muted-foreground">{media.reason}</p>}
+        {media.role && <p className="line-clamp-2 pb-1 text-xs text-muted-foreground italic">{media.role}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{[year, isSeries ? 'Série' : 'Film'].join(' · ')}</span>
           {rating && (

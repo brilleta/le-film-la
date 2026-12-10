@@ -1,10 +1,11 @@
-import { useLocation } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { Star } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Badge } from '@/components/ui/badge'
 import { pageBackdropVariants, pageItemVariants } from '@/lib/motion'
 import { backdropUrl } from '@/lib/tmdb/images'
 import type { MediaDetails } from '@/lib/tmdb/types'
+import { keyCrew } from './keyCrew'
 import { MediaPoster } from './MediaPoster'
 
 const ratingFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -36,6 +37,7 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count > 1 ? '
 export function MediaHero({ media }: { media: MediaDetails }) {
   const { posterPath } = useLocation({ select: (location) => location.state })
   const year = media.date.slice(0, 4)
+  const crew = keyCrew(media)
 
   return (
     <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
@@ -74,6 +76,30 @@ export function MediaHero({ media }: { media: MediaDetails }) {
               </li>
             ))}
           </ul>
+        )}
+
+        {crew.length > 0 && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            {crew.map((group) => (
+              <div key={group.label} className="contents">
+                <dt className="text-muted-foreground">{group.label}</dt>
+                <dd>
+                  {group.people.map((person, index) => (
+                    <span key={person.id}>
+                      {index > 0 && ', '}
+                      <Link
+                        to="/person/$id"
+                        params={{ id: String(person.id) }}
+                        className="font-medium underline-offset-4 hover:text-primary hover:underline"
+                      >
+                        {person.name}
+                      </Link>
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
 
         <div>

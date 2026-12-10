@@ -1,6 +1,14 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { movieDetails, searchResultsToMedia, tvDetails } from '@/lib/tmdb/media'
-import type { MediaDetails, MediaType, PagedResponse, TmdbMovieDetails, TmdbSearchResult, TmdbTvDetails } from '@/lib/tmdb/types'
+import { movieDetails, searchResultsToMedia, searchResultsToPeople, tvDetails } from '@/lib/tmdb/media'
+import type {
+  MediaDetails,
+  MediaType,
+  PagedResponse,
+  TmdbMovieDetails,
+  TmdbPerson,
+  TmdbSearchResult,
+  TmdbTvDetails,
+} from '@/lib/tmdb/types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -86,10 +94,16 @@ export const searchMediaOptions = (query: string) =>
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ q: query })
       const response = await apiFetch<PagedResponse<TmdbSearchResult>>(`/api/movies/search?${params}`, { signal })
-      return { ...response, results: searchResultsToMedia(response.results) }
+      return { ...response, results: searchResultsToMedia(response.results), people: searchResultsToPeople(response.results) }
     },
     enabled: query.length > 0,
     placeholderData: keepPreviousData,
+  })
+
+export const personOptions = (id: number) =>
+  queryOptions({
+    queryKey: ['person', id],
+    queryFn: ({ signal }) => apiFetch<TmdbPerson>(`/api/people/${id}`, { signal }),
   })
 
 export const mediaDetailsOptions = (mediaType: MediaType, id: number) =>

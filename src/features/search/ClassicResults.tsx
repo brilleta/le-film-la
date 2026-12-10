@@ -7,6 +7,7 @@ import { searchMediaOptions } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { MediaGrid, MediaGridSkeleton } from './MediaGrid'
 import { mediaListKey } from './mediaKey'
+import { PersonCard } from './PersonCard'
 import { ResultsTransition } from './ResultsTransition'
 
 export function ClassicResults({ query }: { query: string }) {
@@ -31,7 +32,7 @@ export function ClassicResults({ query }: { query: string }) {
     )
   }
 
-  if (data.results.length === 0) {
+  if (data.results.length === 0 && data.people.length === 0) {
     return (
       <ResultsTransition stateKey={`empty-${query}`}>
         <EmptyState icon={<SearchX />} title="Aucun résultat">
@@ -42,7 +43,7 @@ export function ClassicResults({ query }: { query: string }) {
   }
 
   return (
-    <ResultsTransition stateKey={mediaListKey(data.results)}>
+    <ResultsTransition stateKey={`${data.people.map((person) => person.id).join('_')}|${mediaListKey(data.results)}`}>
       <section
         aria-label="Résultats de la recherche"
         aria-busy={isPlaceholderData}
@@ -51,15 +52,40 @@ export function ClassicResults({ query }: { query: string }) {
         <p role="status" className="text-sm text-muted-foreground">
           {resultsLabel(data)}
         </p>
+        {data.people.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="font-heading text-lg font-semibold">Personnes</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {data.people.map((person) => (
+                <li key={person.id}>
+                  <PersonCard person={person} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {data.people.length > 0 && data.results.length > 0 && (
+          <h2 className="font-heading text-lg font-semibold">Films et séries</h2>
+        )}
         <MediaGrid results={data.results} />
       </section>
     </ResultsTransition>
   )
 }
 
-function resultsLabel({ results, total_pages, total_results }: { results: unknown[]; total_pages: number; total_results: number }) {
-  const shown = results.length
+function resultsLabel({
+  results,
+  people,
+  total_pages,
+  total_results,
+}: {
+  results: unknown[]
+  people: unknown[]
+  total_pages: number
+  total_results: number
+}) {
+  const shown = results.length + people.length
   if (total_pages <= 1) return shown === 1 ? '1 résultat' : `${shown} résultats`
-  // Le total de TMDB compte aussi les personnes, filtrées de l'affichage : il n'est qu'approximatif.
+  // Le total de TMDB compte aussi les homonymes écartés de l'affichage : il n'est qu'approximatif.
   return `Environ ${total_results} résultats, voici les ${shown} premiers`
 }

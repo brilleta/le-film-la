@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestRegisterRouteImport } from './routes/_guest/register'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
+import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
 import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin_.stats'
 
@@ -58,6 +59,11 @@ const MovieIdRoute = MovieIdRouteImport.update({
   path: '/movie/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonIdRoute = PersonIdRouteImport.update({
+  id: '/person/$id',
+  path: '/person/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TvIdRoute = TvIdRouteImport.update({
   id: '/tv/$id',
   path: '/tv/$id',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
+  '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
 }
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
+  '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
 }
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/register': typeof GuestRegisterRoute
   '/movie/$id': typeof MovieIdRoute
+  '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
   '/_authenticated/admin_/stats': typeof AuthenticatedAdminStatsRoute
 }
@@ -111,6 +120,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/movie/$id'
+    | '/person/$id'
     | '/tv/$id'
     | '/admin/stats'
   fileRoutesByTo: FileRoutesByTo
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/movie/$id'
+    | '/person/$id'
     | '/tv/$id'
     | '/admin/stats'
   id:
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/_guest/login'
     | '/_guest/register'
     | '/movie/$id'
+    | '/person/$id'
     | '/tv/$id'
     | '/_authenticated/admin_/stats'
   fileRoutesById: FileRoutesById
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   GuestRoute: typeof GuestRouteWithChildren
   MovieIdRoute: typeof MovieIdRoute
+  PersonIdRoute: typeof PersonIdRoute
   TvIdRoute: typeof TvIdRoute
 }
 
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovieIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/person/$id': {
+      id: '/person/$id'
+      path: '/person/$id'
+      fullPath: '/person/$id'
+      preLoaderRoute: typeof PersonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tv/$id': {
       id: '/tv/$id'
       path: '/tv/$id'
@@ -253,6 +273,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   GuestRoute: GuestRouteWithChildren,
   MovieIdRoute: MovieIdRoute,
+  PersonIdRoute: PersonIdRoute,
   TvIdRoute: TvIdRoute,
 }
 export const routeTree = rootRouteImport
