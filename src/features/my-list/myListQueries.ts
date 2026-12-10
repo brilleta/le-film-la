@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ApiError, apiFetch, errorReference } from '@/lib/api'
+import { communityKey } from '@/features/community/communityQueries'
 import type { MediaType } from '@/lib/tmdb/types'
 import type { MyListEntry, MyListInput } from './types'
 
@@ -75,6 +76,8 @@ export function useMyListChange() {
     onSuccess: (entry, change) => {
       if (entry) storeEntry(queryClient, entry)
       else dropEntry(queryClient, change.type, change.tmdbId)
+      // Note, review ou statut changés : les avis des membres sur ce titre aussi.
+      void queryClient.invalidateQueries({ queryKey: communityKey(change.type, change.tmdbId) })
       if (change.silent) return
       const message =
         change.message ??

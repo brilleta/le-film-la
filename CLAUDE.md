@@ -45,6 +45,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
   - `GET /api/admin/stats?minutes=` (1-60) → `SearchStats` (`src/features/admin/stats/types.ts`) : par mode `CLASSIC`/`AI` volume, taux d'erreur et de cache (0-1), latence moyenne/max, top 10 requêtes et titres ; `timeline` minute par minute ; 503 `STATS_UNAVAILABLE` tant que Kafka Streams démarre ; remis à zéro à chaque redémarrage du back
   - `GET /api/admin/stats/stream?minutes=` : SSE (`EventSource`), événement `stats` (même JSON) tout de suite puis toutes les 2 s, `unavailable` pendant le démarrage du flux, fermé après 15 min (reconnexion automatique)
 - Ma liste (connecté) : `GET /api/me/titles?status=` → `MyListEntry[]` (`src/features/my-list/types.ts`) ; `GET|PUT|DELETE /api/me/titles/{type}/{id}` (PUT `{ status, rating?, review? }` = remplacement complet, note 0,5-5 par demi-étoile et review ≤ 2000 réservées à `WATCHED` ; DELETE idempotent, 204) ; 409 `CONCURRENT_MODIFICATION`
+- `GET /api/movies/{type}/{id}/community` (public) → `Community` (`src/features/community/communityQueries.ts`) : `watchedCount`, `ratingCount`, `averageRating` (null sans note), `reviewCount`, `reviews` (null pour un visiteur)
 - Aucun appel direct à TMDB ni aucune clé dans le front ; seules les images viennent de image.tmdb.org
 
 ## Auth et CSRF
@@ -69,6 +70,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - `useMyListChange()` : ajout, changement de statut ou retrait (`input: null`), met à jour le cache avec la réponse, toast avec « Annuler » qui rejoue l'état précédent (`previous`, `silent`)
 - `MyListButtons` (dans `MediaHero`) : « À voir » / « Vu » en `aria-pressed`, recliquer le statut actif retire le titre ; déconnecté → liens vers `/login?redirect=…`. Entrée « Ma liste » dans le menu utilisateur
 - Note et review (titres vus) : `MyReviewEditor`, sous les boutons de la fiche et dans `MyReviewSheet` (bouton « Noter » de l'onglet Vus). Note via `StarRatingInput` (`src/components/StarRating.tsx`, rôle `slider` : flèches ±0,5, Début/Fin, Suppr ; souris : moitié gauche = demi-étoile, recliquer efface), enregistrée sans toast 600 ms après la dernière saisie (et au démontage), entrée relue dans le cache au moment d'envoyer pour ne pas écraser la review ; review ≤ 2000 avec toast et « Annuler ». Formats dans `src/lib/rating.ts`
+- Avis des membres : `CommunityReviews` sur la fiche (après le casting), query `['community', type, id]` supprimée au login/logout et invalidée par `useMyListChange` ; visiteur → nombre de reviews + lien de connexion ; erreur affichée discrètement (section secondaire)
 - `MediaSummary.subtitle` : ligne secondaire des cartes (rôles d'une filmographie, « Vu le … » / « Ajouté le … » dans Ma liste)
 
 ## Conventions
