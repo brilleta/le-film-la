@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Activity, ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { Activity, ChevronDown, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,10 +19,26 @@ import type { User } from '@/features/auth/types'
 export function AppHeader() {
   return (
     <header className="relative z-20">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-end px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+        <SearchLink />
         <AuthSlot />
       </div>
     </header>
+  )
+}
+
+// Lien vers la recherche sur toutes les pages sauf l'accueil (compte, admin, stats… n'avaient que le retour arrière).
+function SearchLink() {
+  const { pathname } = useLocation()
+  if (pathname === '/') return <span aria-hidden="true" />
+
+  return (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/" search={{ q: '', mode: 'classic' }}>
+        <Search aria-hidden="true" />
+        Recherche
+      </Link>
+    </Button>
   )
 }
 
