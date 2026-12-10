@@ -68,6 +68,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - Une seule query `myListOptions()` (`['my-list']`, liste entière) sert la page `/my-list` (onglets `tab` = `watchlist`/`watched` dans l'URL) et les boutons des fiches (`findEntry`) ; supprimée au login/logout avec les autres queries du compte
 - `useMyListChange()` : ajout, changement de statut ou retrait (`input: null`), met à jour le cache avec la réponse, toast avec « Annuler » qui rejoue l'état précédent (`previous`, `silent`)
 - `MyListButtons` (dans `MediaHero`) : « À voir » / « Vu » en `aria-pressed`, recliquer le statut actif retire le titre ; déconnecté → liens vers `/login?redirect=…`. Entrée « Ma liste » dans le menu utilisateur
+- Note et review (titres vus) : `MyReviewEditor`, sous les boutons de la fiche et dans `MyReviewSheet` (bouton « Noter » de l'onglet Vus). Note via `StarRatingInput` (`src/components/StarRating.tsx`, rôle `slider` : flèches ±0,5, Début/Fin, Suppr ; souris : moitié gauche = demi-étoile, recliquer efface), enregistrée sans toast 600 ms après la dernière saisie (et au démontage), entrée relue dans le cache au moment d'envoyer pour ne pas écraser la review ; review ≤ 2000 avec toast et « Annuler ». Formats dans `src/lib/rating.ts`
 - `MediaSummary.subtitle` : ligne secondaire des cartes (rôles d'une filmographie, « Vu le … » / « Ajouté le … » dans Ma liste)
 
 ## Conventions

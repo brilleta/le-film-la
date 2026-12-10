@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { currentUserOptions } from '@/features/auth/authQueries'
 import type { MediaType } from '@/lib/tmdb/types'
 import { findEntry, myListOptions, useMyListChange } from './myListQueries'
+import { MyReviewEditor } from './MyReviewEditor'
 import type { MyListStatus } from './types'
 
 const STATUSES: { status: MyListStatus; label: string; Icon: typeof Bookmark }[] = [
@@ -48,6 +49,7 @@ function SignedInButtons({ type, tmdbId, title }: MyListButtonsProps) {
   const entry = findEntry(entries, type, tmdbId)
 
   return (
+    <div className="space-y-4">
     <div role="group" aria-label="Ma liste" className="flex flex-wrap gap-2">
       {STATUSES.map(({ status, label, Icon }) => {
         const active = entry?.status === status
@@ -66,6 +68,9 @@ function SignedInButtons({ type, tmdbId, title }: MyListButtonsProps) {
           </Button>
         )
       })}
+    </div>
+    {/* key : un autre titre (navigation entre fiches) repart d'un éditeur neuf. */}
+    {entry?.status === 'WATCHED' && <MyReviewEditor key={`${type}-${tmdbId}`} entry={entry} />}
     </div>
   )
 }

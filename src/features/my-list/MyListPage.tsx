@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { Bookmark, Check } from 'lucide-react'
+import { Bookmark, Check, Star } from 'lucide-react'
 import { motion } from 'motion/react'
+import { useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MediaGrid, MediaGridSkeleton } from '@/features/search/MediaGrid'
 import { pageItemVariants } from '@/lib/motion'
+import { formatRating } from '@/lib/rating'
 import type { MediaSummary } from '@/lib/tmdb/types'
-import { myListOptions } from './myListQueries'
+import { findEntry, myListOptions } from './myListQueries'
+import { MyReviewSheet } from './MyReviewSheet'
 import type { MyListTab } from './myListSearch'
 import type { MyListEntry } from './types'
 
@@ -34,7 +37,10 @@ function toSummary(entry: MyListEntry): MediaSummary {
     backdrop_path: null,
     // Pas la note TMDB ici : la carte n'affiche pas d'étoiles plutôt qu'une note qu'on n'a pas.
     vote_average: 0,
-    subtitle: entry.status === 'WATCHED' ? watchedAt : `Ajouté le ${dateFormat.format(new Date(entry.addedAt))}`,
+    subtitle:
+      entry.status === 'WATCHED'
+        ? [entry.rating === null ? null : `Ta note : ${formatRating(entry.rating)}`, watchedAt].filter(Boolean).join(' · ')
+        : `Ajouté le ${dateFormat.format(new Date(entry.addedAt))}`,
   }
 }
 
@@ -42,6 +48,7 @@ export function MyListPage() {
   const { tab } = route.useSearch()
   const navigate = route.useNavigate()
   const { data: entries, error, refetch } = useQuery(myListOptions())
+  const [reviewing, setReviewing] = useState<MyListEntry | null>(null)
   const counts = {
     watchlist: entries?.filter((entry) => entry.status === 'WANT_TO_WATCH').length,
     watched: entries?.filter((entry) => entry.status === 'WATCHED').length,
@@ -72,9 +79,28 @@ export function MyListPage() {
         ) : visible.length === 0 ? (
           <EmptyMyList tab={tab} />
         ) : (
-          <MediaGrid results={visible} />
+          <MediaGrid
+            results={visible}
+            extra={
+              tab === 'watched'
+                ? (media) => {
+                    const entry = findEntry(entries, media.mediaType, media.id)
+                    if (!entry) return null
+                    const rated = entry.rating !== null || entry.review !== null
+                    return (
+                      <Button variant="ghost" size="sm" className="mt-1 w-full" onClick={() => setReviewing(entry)}>
+                        <Star aria-hidden="true" />
+                        {rated ? 'Modifier ma note' : 'Noter'}
+                        <span className="sr-only"> {entry.title}</span>
+                      </Button>
+                    )
+                  }
+                : undefined
+            }
+          />
         )}
       </motion.div>
+      <MyReviewSheet target={reviewing} onClose={() => setReviewing(null)} />
     </div>
   )
 }

@@ -50,8 +50,10 @@ export interface MyListChange {
   input: MyListInput | null
   /** État avant le changement, pour le bouton « Annuler » du toast. */
   previous: MyListEntry | null
-  /** Annulation : pas de nouveau toast. */
+  /** Pas de toast (note changée, annulation). */
   silent?: boolean
+  /** Message du toast, à la place de celui déduit du statut. */
+  message?: string
 }
 
 const successMessages = {
@@ -74,7 +76,9 @@ export function useMyListChange() {
       if (entry) storeEntry(queryClient, entry)
       else dropEntry(queryClient, change.type, change.tmdbId)
       if (change.silent) return
-      const message = change.input ? successMessages[change.input.status](change.title) : successMessages.removed(change.title)
+      const message =
+        change.message ??
+        (change.input ? successMessages[change.input.status](change.title) : successMessages.removed(change.title))
       toast.success(message, {
         action: {
           label: 'Annuler',
@@ -86,6 +90,7 @@ export function useMyListChange() {
                 : null,
               previous: entry,
               silent: true,
+              message: undefined,
             }),
         },
       })

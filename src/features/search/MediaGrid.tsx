@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { gridItemVariants } from '@/lib/motion'
 import type { MediaSummary } from '@/lib/tmdb/types'
@@ -7,12 +8,14 @@ import { mediaKey } from './mediaKey'
 
 const gridClassName = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
 
-export function MediaGrid({ results }: { results: MediaSummary[] }) {
+/** `extra` : contenu affiché sous une carte (actions de Ma liste…), hors du lien de la carte. */
+export function MediaGrid({ results, extra }: { results: MediaSummary[]; extra?: (media: MediaSummary) => ReactNode }) {
   return (
     <ul className={gridClassName}>
       {results.map((media) => (
         <motion.li key={mediaKey(media)} variants={gridItemVariants} className="relative hover:z-10 focus-within:z-10">
           <MediaCard media={media} />
+          {extra?.(media)}
         </motion.li>
       ))}
     </ul>
