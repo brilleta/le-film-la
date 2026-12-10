@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { User } from 'lucide-react'
-import { motion } from 'motion/react'
+import { LayoutGroup, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { BackButton } from '@/components/BackButton'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +10,7 @@ import { personOptions } from '@/lib/api'
 import { movieContentVariants, pageItemVariants } from '@/lib/motion'
 import { profileUrl } from '@/lib/tmdb/images'
 import type { TmdbPerson } from '@/lib/tmdb/types'
-import { actingCredits, type FilmographyEntry } from './filmography'
+import { actingCredits, crewCredits, type FilmographyEntry } from './filmography'
 import { birthLine, deathLine, departmentLabel } from './personFacts'
 
 /** Au-delà, la filmographie se replie : certaines carrières dépassent la centaine de titres. */
@@ -19,7 +19,15 @@ const LONG_BIOGRAPHY = 600
 
 export function PersonPage({ id }: { id: number }) {
   const { data: person } = useSuspenseQuery(personOptions(id))
-  const credits = useMemo(() => actingCredits(person.combined_credits.cast), [person])
+  const acting = useMemo(() => actingCredits(person.combined_credits.cast), [person])
+  const crew = useMemo(() => crewCredits(person.combined_credits.crew), [person])
+  // Une réalisatrice ou un scénariste est d'abord connu pour son travail derrière la caméra.
+  const crewFirst = person.known_for_department !== 'Acting' && crew.length > 0
+  const sections = [
+    { id: 'acting', title: 'Devant la caméra', entries: acting },
+    { id: 'crew', title: 'Derrière la caméra', entries: crew },
+  ].filter((section) => section.entries.length > 0)
+  if (crewFirst) sections.reverse()
 
   useEffect(() => {
     document.title = `${person.name} · Mais Si ! Le film là !`
@@ -34,11 +42,15 @@ export function PersonPage({ id }: { id: number }) {
         <BackButton />
       </motion.div>
       <PersonHero person={person} />
-      {credits.length > 0 && (
-        <motion.div variants={pageItemVariants}>
-          <Filmography entries={credits} />
+      {sections.map((section, index) => (
+        <motion.div key={section.id} variants={pageItemVariants}>
+          {/* Un titre peut figurer dans les deux sections (acteur et réalisateur) : seule la première
+              garde les layoutId du vol de poster, la seconde est isolée dans son propre groupe. */}
+          <LayoutGroup id={index === 0 ? undefined : section.id}>
+            <Filmography id={section.id} title={section.title} entries={section.entries} />
+          </LayoutGroup>
         </motion.div>
-      )}
+      ))}
     </motion.div>
   )
 }
@@ -109,14 +121,14 @@ function Biography({ person }: { person: TmdbPerson }) {
   )
 }
 
-function Filmography({ entries }: { entries: FilmographyEntry[] }) {
+function Filmography({ id, title, entries }: { id: string; title: string; entries: FilmographyEntry[] }) {
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? entries : entries.slice(0, INITIAL_CREDITS)
 
   return (
-    <section aria-labelledby="filmography-heading" className="space-y-3">
-      <h2 id="filmography-heading" className="font-heading text-xl font-semibold">
-        Filmographie <span className="text-base font-normal text-muted-foreground">({entries.length})</span>
+    <section aria-labelledby={`${id}-heading`} className="space-y-3">
+      <h2 id={`${id}-heading`} className="font-heading text-xl font-semibold">
+        {title} <span className="text-base font-normal text-muted-foreground">({entries.length})</span>
       </h2>
       <MediaGrid results={visible} />
       {entries.length > INITIAL_CREDITS && (

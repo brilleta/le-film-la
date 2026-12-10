@@ -17,6 +17,19 @@ export interface CastMember {
   profile_path: string | null
 }
 
+export interface CrewMember {
+  id: number
+  name: string
+  job: string
+  department: string
+}
+
+/** Personne liée à un titre sans rôle ni poste détaillé (créateurs d'une série). */
+export interface PersonRef {
+  id: number
+  name: string
+}
+
 export interface Video {
   id: string
   key: string
@@ -55,7 +68,7 @@ export type TmdbSearchResult =
 interface TmdbDetails {
   tagline: string
   genres: Genre[]
-  credits: { cast: CastMember[] }
+  credits: { cast: CastMember[]; crew: CrewMember[] }
   videos: { results: Video[] }
 }
 
@@ -64,6 +77,7 @@ export interface TmdbMovieDetails extends TmdbMovie, TmdbDetails {
 }
 
 export interface TmdbTvDetails extends TmdbTv, TmdbDetails {
+  created_by: PersonRef[]
   number_of_seasons: number
   number_of_episodes: number
 }
@@ -94,6 +108,8 @@ export interface MediaDetails extends MediaSummary, TmdbDetails {
   /** Séries uniquement. */
   seasons: number | null
   episodes: number | null
+  /** Séries uniquement (vide pour un film). */
+  createdBy: PersonRef[]
 }
 
 /* Personne (GET /api/people/{id}) : TMDB /person/{id} avec combined_credits. */

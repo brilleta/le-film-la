@@ -53,6 +53,7 @@ export function movieDetails(movie: TmdbMovieDetails): MediaDetails {
     runtime: movie.runtime,
     seasons: null,
     episodes: null,
+    createdBy: [],
   }
 }
 
@@ -66,5 +67,6 @@ export function tvDetails(tv: TmdbTvDetails): MediaDetails {
     runtime: null,
     seasons: tv.number_of_seasons,
     episodes: tv.number_of_episodes,
+    createdBy: tv.created_by ?? [],
   }
 }
