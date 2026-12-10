@@ -88,11 +88,31 @@ export interface PersonSummary {
   knownFor: string[]
 }
 
+export interface WatchProvider {
+  provider_id: number
+  provider_name: string
+  logo_path: string
+  display_priority: number
+}
+
+/** Offres en France (données JustWatch relayées par TMDB) ; chaque type d'offre est absent s'il est vide. */
+export interface WatchProviders {
+  /** Page TMDB des offres, qui renvoie vers les plateformes. */
+  link: string
+  flatrate?: WatchProvider[]
+  free?: WatchProvider[]
+  ads?: WatchProvider[]
+  rent?: WatchProvider[]
+  buy?: WatchProvider[]
+}
+
 interface TmdbDetails {
   tagline: string
   genres: Genre[]
   credits: { cast: CastMember[]; crew: CrewMember[] }
   videos: { results: Video[] }
+  /** Ajouté par le back : offres françaises, ou null. */
+  watch_providers: WatchProviders | null
 }
 
 export interface TmdbMovieDetails extends TmdbMovie, TmdbDetails {

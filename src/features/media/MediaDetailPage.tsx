@@ -10,6 +10,7 @@ import type { MediaType } from '@/lib/tmdb/types'
 import { CastList } from './CastList'
 import { MediaBackdrop, MediaHero } from './MediaHero'
 import { TrailerEmbed } from './TrailerEmbed'
+import { WatchProviders } from './WatchProviders'
 import { pickTrailer } from './trailer'
 
 export function MediaDetailPage({ mediaType, id }: { mediaType: MediaType; id: number }) {
@@ -31,6 +32,9 @@ export function MediaDetailPage({ mediaType, id }: { mediaType: MediaType; id: n
           <BackButton />
         </motion.div>
         <MediaHero media={media} />
+        <motion.div variants={pageItemVariants}>
+          <WatchProviders offers={media.watch_providers} title={media.title} />
+        </motion.div>
         {trailer && (
           <motion.div variants={pageItemVariants}>
             <TrailerEmbed video={trailer} title={media.title} />
