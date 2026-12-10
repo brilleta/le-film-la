@@ -8,7 +8,7 @@ import type {
   TmdbTvDetails,
 } from './types'
 
-function movieSummary(movie: TmdbMovie): MediaSummary {
+export function movieSummary(movie: TmdbMovie): MediaSummary {
   return {
     mediaType: 'movie',
     id: movie.id,
@@ -21,7 +21,7 @@ function movieSummary(movie: TmdbMovie): MediaSummary {
   }
 }
 
-function tvSummary(tv: TmdbTv): MediaSummary {
+export function tvSummary(tv: TmdbTv): MediaSummary {
   return {
     mediaType: 'tv',
     id: tv.id,

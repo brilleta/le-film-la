@@ -26,6 +26,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 
 ## Contrat d'API du back
 - `GET /api/movies/search?q=` / `GET /api/movies/{type}/{id}` (type = `movie` | `tv`) / `GET /api/trending`
+- `GET /api/people/{id}` → `TmdbPerson` (TMDB `/person/{id}` + `combined_credits` ; `biography_language: "en"` quand le back a pris la biographie anglaise) ; 404 `NOT_FOUND`
 - `POST /api/ai/search` `{ "description" }` (connecté + `aiAccess = GRANTED`, sinon 401 ou 403 `AI_ACCESS_REQUIRED`) → `{ "results": [{ "tmdbId", "type", "title", "year", "posterPath", "voteAverage", "reason" }] }`
 - Erreurs : `{ "error", "message" }` (dont dépassement de la limite de requêtes)
 - Header `X-Trace-Id` sur les réponses : lu par `apiFetch` dans `ApiError.traceId` ; `errorReference()` le renvoie pour les 5xx seulement, affiché comme « Référence » (8 premiers caractères, copie de l'identifiant complet) dans `ErrorState` et les toasts d'erreur des actions admin
@@ -56,6 +57,9 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - Graphiques : shadcn `chart` (Recharts), chargé seulement dans le chunk de `/admin/stats` (code splitting du routeur). Couleurs des modes dans `stats/modes.ts` (palette validée contraste + daltonisme sur la surface sombre), texte toujours en couleurs de texte, pas d'animation Recharts (mise à jour toutes les 2 s), table `sr-only` pour la courbe
 - Login, register et logout suppriment les queries propres au compte (`['ai-search']`, `['admin']`).
 - Le search param `redirect` n'accepte que des chemins internes (`redirectSearchSchema`).
+
+## Pages personnes
+- `/person/$id` (`src/features/people/`) : `personOptions(id)` (`['person', id]`), loader `loadPerson` (id invalide ou 404 → `notFound`). Filmographie = `actingCredits` : un titre par carte (rôles fusionnés dans `MediaSummary.role`), talk-shows et actualités écartés (genres 10767 et 10763), triés par nombre de votes, 20 affichés puis « Voir les N titres ». Le casting des fiches (`CastList`) mène à cette page. `BackButton` partagé dans `src/components/`
 
 ## Conventions
 - Toujours passer par les composants shadcn existants avant d'en créer

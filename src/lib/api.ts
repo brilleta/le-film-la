@@ -1,6 +1,14 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { movieDetails, searchResultsToMedia, tvDetails } from '@/lib/tmdb/media'
-import type { MediaDetails, MediaType, PagedResponse, TmdbMovieDetails, TmdbSearchResult, TmdbTvDetails } from '@/lib/tmdb/types'
+import type {
+  MediaDetails,
+  MediaType,
+  PagedResponse,
+  TmdbMovieDetails,
+  TmdbPerson,
+  TmdbSearchResult,
+  TmdbTvDetails,
+} from '@/lib/tmdb/types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -90,6 +98,12 @@ export const searchMediaOptions = (query: string) =>
     },
     enabled: query.length > 0,
     placeholderData: keepPreviousData,
+  })
+
+export const personOptions = (id: number) =>
+  queryOptions({
+    queryKey: ['person', id],
+    queryFn: ({ signal }) => apiFetch<TmdbPerson>(`/api/people/${id}`, { signal }),
   })
 
 export const mediaDetailsOptions = (mediaType: MediaType, id: number) =>

@@ -84,6 +84,8 @@ export interface MediaSummary {
   vote_average: number
   /** Recherche IA uniquement : pourquoi ce titre correspond à la description. */
   reason?: string
+  /** Filmographie d'une personne uniquement : son ou ses rôles dans ce titre. */
+  role?: string
 }
 
 export interface MediaDetails extends MediaSummary, TmdbDetails {
@@ -92,4 +94,36 @@ export interface MediaDetails extends MediaSummary, TmdbDetails {
   /** Séries uniquement. */
   seasons: number | null
   episodes: number | null
+}
+
+/* Personne (GET /api/people/{id}) : TMDB /person/{id} avec combined_credits. */
+
+interface TmdbPersonCreditBase {
+  /** Genres TMDB : 10767 = talk-show, 10763 = actualités. */
+  genre_ids: number[]
+  vote_count: number
+  popularity: number
+}
+
+export type TmdbPersonCredit = TmdbPersonCreditBase &
+  ((TmdbMovie & { media_type: 'movie' }) | (TmdbTv & { media_type: 'tv' }))
+
+export type TmdbCastCredit = TmdbPersonCredit & { character?: string }
+
+export type TmdbCrewCredit = TmdbPersonCredit & { job: string; department: string }
+
+export interface TmdbPerson {
+  id: number
+  name: string
+  biography: string
+  /** Ajouté par le back : "en" quand la biographie française était vide. */
+  biography_language?: 'en'
+  birthday: string | null
+  deathday: string | null
+  place_of_birth: string | null
+  /** 0 = non renseigné, 1 = femme, 2 = homme, 3 = non binaire. */
+  gender: number
+  known_for_department: string | null
+  profile_path: string | null
+  combined_credits: { cast: TmdbCastCredit[]; crew: TmdbCrewCredit[] }
 }
