@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
 import { User } from 'lucide-react'
 import { LayoutGroup, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { BackButton } from '@/components/BackButton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MediaGrid } from '@/features/search/MediaGrid'
 import { personOptions } from '@/lib/api'
 import { movieContentVariants, pageItemVariants } from '@/lib/motion'
@@ -12,10 +14,16 @@ import { profileUrl } from '@/lib/tmdb/images'
 import type { TmdbPerson } from '@/lib/tmdb/types'
 import { actingCredits, crewCredits, type FilmographyEntry } from './filmography'
 import { birthLine, deathLine, departmentLabel } from './personFacts'
+import { filterAndSort, PERSON_KINDS, PERSON_SORTS, type PersonSearch } from './personSearch'
 
 /** Au-delà, la filmographie se replie : certaines carrières dépassent la centaine de titres. */
 const INITIAL_CREDITS = 20
 const LONG_BIOGRAPHY = 600
+
+const route = getRouteApi('/person/$id')
+
+const kindLabels: Record<PersonSearch['kind'], string> = { all: 'Tout', movie: 'Films', tv: 'Séries' }
+const sortLabels: Record<PersonSearch['sort'], string> = { popular: 'Les plus connus', recent: 'Récents', oldest: 'Anciens' }
 
 export function PersonPage({ id }: { id: number }) {
   const { data: person } = useSuspenseQuery(personOptions(id))
@@ -23,9 +31,11 @@ export function PersonPage({ id }: { id: number }) {
   const crew = useMemo(() => crewCredits(person.combined_credits.crew), [person])
   // Une réalisatrice ou un scénariste est d'abord connu pour son travail derrière la caméra.
   const crewFirst = person.known_for_department !== 'Acting' && crew.length > 0
+  const search = route.useSearch()
+  const hasCredits = acting.length > 0 || crew.length > 0
   const sections = [
-    { id: 'acting', title: 'Devant la caméra', entries: acting },
-    { id: 'crew', title: 'Derrière la caméra', entries: crew },
+    { id: 'acting', title: 'Devant la caméra', entries: filterAndSort(acting, search) },
+    { id: 'crew', title: 'Derrière la caméra', entries: filterAndSort(crew, search) },
   ].filter((section) => section.entries.length > 0)
   if (crewFirst) sections.reverse()
 
@@ -42,6 +52,14 @@ export function PersonPage({ id }: { id: number }) {
         <BackButton />
       </motion.div>
       <PersonHero person={person} />
+      {hasCredits && (
+        <motion.div variants={pageItemVariants}>
+          <FilmographyFilters search={search} />
+        </motion.div>
+      )}
+      {hasCredits && sections.length === 0 && (
+        <p className="text-center text-sm text-muted-foreground">Aucun titre de ce type.</p>
+      )}
       {sections.map((section, index) => (
         <motion.div key={section.id} variants={pageItemVariants}>
           {/* Un titre peut figurer dans les deux sections (acteur et réalisateur) : seule la première
@@ -139,5 +157,35 @@ function Filmography({ id, title, entries }: { id: string; title: string; entrie
         </div>
       )}
     </section>
+  )
+}
+
+function FilmographyFilters({ search }: { search: PersonSearch }) {
+  const navigate = route.useNavigate()
+  // replace : changer de filtre ne doit pas empiler des entrées dans l'historique ; pas de remontée en haut de page.
+  const update = (patch: Partial<PersonSearch>) =>
+    void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true, resetScroll: false })
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Tabs value={search.kind} onValueChange={(value) => update({ kind: value as PersonSearch['kind'] })}>
+        <TabsList className="glass rounded-xl" aria-label="Type de titre">
+          {PERSON_KINDS.map((kind) => (
+            <TabsTrigger key={kind} value={kind} className="h-8 rounded-lg px-3">
+              {kindLabels[kind]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <Tabs value={search.sort} onValueChange={(value) => update({ sort: value as PersonSearch['sort'] })}>
+        <TabsList className="glass rounded-xl" aria-label="Tri">
+          {PERSON_SORTS.map((sort) => (
+            <TabsTrigger key={sort} value={sort} className="h-8 rounded-lg px-3">
+              {sortLabels[sort]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
   )
 }
