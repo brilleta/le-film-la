@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api'
-import type { DailyGameInfo, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
+import type { DailyGameInfo, DailyGlobalStats, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
 
 export const dailyKey = ['daily'] as const
 
@@ -52,9 +52,22 @@ export function postImport(date: string, guesses: number[], gaveUp: boolean) {
   })
 }
 
-export function postGiveUp(date: string) {
-  return apiFetch<GiveUpResponse>(`/api/daily/${date}/give-up`, { method: 'POST' })
+/** `attempts` : essais faits, pour les statistiques du jour d'un anonyme (un connecté est compté sur sa partie en base). */
+export function postGiveUp(date: string, attempts?: number) {
+  const query = attempts === undefined ? '' : `?${new URLSearchParams({ attempts: String(attempts) })}`
+  return apiFetch<GiveUpResponse>(`/api/daily/${date}/give-up${query}`, { method: 'POST' })
 }
+
+/**
+ * Statistiques globales d'un jour, à afficher une fois la partie terminée. Le back les compte en asynchrone (Kafka) :
+ * une relecture rapide fait apparaître la partie qu'on vient de finir, puis une relecture lente suit les autres joueurs.
+ */
+export const dailyStatsOptions = (date: string) =>
+  queryOptions({
+    queryKey: [...dailyKey, 'stats', date],
+    queryFn: ({ signal }) => apiFetch<DailyGlobalStats>(`/api/daily/${date}/stats`, { signal }),
+    refetchInterval: (query) => (query.state.dataUpdateCount < 2 ? 2_000 : 30_000),
+  })
 
 /**
  * Affiche floutée par le back : jamais l'URL de l'affiche nette avant la fin de la partie. `attempts` : pour un

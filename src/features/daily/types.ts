@@ -97,3 +97,16 @@ export interface GiveUpResponse {
   score: 0
   movie: DailyMovie
 }
+
+/** Statistiques de tous les joueurs pour un jour (parties terminées le jour même). */
+export interface DailyGlobalStats {
+  date: string
+  played: number
+  won: number
+  /** Entre 0 et 1. */
+  winRate: number
+  /** Essais moyens des gagnants ; null sans gagnant. */
+  averageGuesses: number | null
+  /** Victoires par nombre d'essais (clés : nombre d'essais). */
+  distribution: Record<string, number>
+}

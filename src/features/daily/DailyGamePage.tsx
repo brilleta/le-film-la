@@ -20,6 +20,7 @@ import { currentUserOptions } from '@/features/auth/authQueries'
 import { pageItemVariants } from '@/lib/motion'
 import { statusMeta } from './criteria'
 import { dailyTodayOptions } from './dailyQueries'
+import { DayStats } from './DayStats'
 import { GameOver } from './GameOver'
 import { GuessInput } from './GuessInput'
 import { GuessRow } from './GuessRow'
@@ -74,6 +75,7 @@ function DailyGame({ info, loggedIn }: { info: DailyGameInfo; loggedIn: boolean 
       {finished ? (
         <>
           <GameOver game={game} />
+          <DayStats date={info.date} wonIn={game.status === 'WON' ? attempts : null} />
           <motion.section variants={pageItemVariants} className="glass rounded-2xl p-5 sm:p-6" aria-labelledby="my-stats-heading">
             <h2 id="my-stats-heading" className="mb-4 font-heading text-lg font-semibold">
               {loggedIn ? 'Mes statistiques' : 'Garde ta série'}

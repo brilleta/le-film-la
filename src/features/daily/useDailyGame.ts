@@ -107,7 +107,7 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean) {
   })
 
   const giveUp = useMutation({
-    mutationFn: () => postGiveUp(info.date),
+    mutationFn: () => postGiveUp(info.date, loggedIn ? undefined : local.guesses.length),
     onSuccess: (response) => {
       if (loggedIn) {
         updateServer((previous) => withGiveUp(previous, response))
