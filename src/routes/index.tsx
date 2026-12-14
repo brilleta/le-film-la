@@ -1,5 +1,6 @@
 import { createFileRoute, Link, stripSearchParams } from '@tanstack/react-router'
 import { motion } from 'motion/react'
+import { DailyGameTeaser } from '@/features/daily/DailyGameTeaser'
 import { AiResults } from '@/features/search/AiResults'
 import { ClassicResults } from '@/features/search/ClassicResults'
 import { PosterMosaic } from '@/features/search/PosterMosaic'
@@ -64,6 +65,8 @@ function HomePage() {
             }}
           />
         </motion.div>
+
+        {!hasQuery && <DailyGameTeaser />}
 
         {hasQuery && (
           <div className="w-full">
