@@ -34,4 +34,18 @@ server {
         add_header Cache-Control "no-cache";
         try_files $uri /index.html;
     }
+
+    # Lien partagé par la fin de partie : son propre aperçu (robots de WhatsApp, Discord, X… qui n'exécutent pas
+    # le JS). index.html est servi ici même (try_files sur un fichier existant ne redirige pas), avec les balises
+    # Open Graph remplacées : chaque chaîne doit rester identique à celle d'index.html.
+    location = /jeu {
+        add_header Cache-Control "no-cache";
+        sub_filter_once off;
+        sub_filter 'content="https://lefilmla.brilleta.fr/"' 'content="https://lefilmla.brilleta.fr/jeu"';
+        sub_filter 'property="og:title" content="Mais Si ! Le film là !"' 'property="og:title" content="Le film du jour"';
+        sub_filter 'content="Décris-le mal, on le trouve quand même."' 'content="Un film mystère par jour. Chaque essai le compare sur 13 critères : année, réalisation, acteurs, box-office…"';
+        sub_filter 'og/site.png' 'og/jeu.png';
+        sub_filter 'content="Mais Si ! Le film là ! Recherche de films et séries"' 'content="Le film du jour : une grille d’essais colorés, du gris au vert"';
+        try_files /index.html =404;
+    }
 }

@@ -25,6 +25,7 @@ import { GameOver } from './GameOver'
 import { GuessInput } from './GuessInput'
 import { GuessRow } from './GuessRow'
 import { HintsPanel } from './HintsPanel'
+import { HowToPlay } from './HowToPlay'
 import { ImportBanner } from './ImportBanner'
 import { PlayerStatsButton, PlayerStatsPanel } from './PlayerStatsPanel'
 import type { DailyGameInfo } from './types'
@@ -73,25 +74,29 @@ function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boo
             Trouve le film mystère : chaque essai le compare au film proposé, critère par critère.
           </p>
         </div>
-        {loggedIn && (
-          <div className="flex flex-wrap gap-2">
-            {archive ? (
+        <div className="flex flex-wrap gap-2">
+          {/* Ouverte d'elle-même pour un nouveau venu : partie du jour pas encore commencée */}
+          <HowToPlay autoOpen={!archive && attempts === 0} />
+          {loggedIn && (
+            <>
+              {archive ? (
+                <Button asChild variant="outline" size="sm" className="glass">
+                  <Link to="/jeu">
+                    <Clapperboard aria-hidden="true" />
+                    Jeu du jour
+                  </Link>
+                </Button>
+              ) : null}
               <Button asChild variant="outline" size="sm" className="glass">
-                <Link to="/jeu">
-                  <Clapperboard aria-hidden="true" />
-                  Jeu du jour
+                <Link to="/jeu/archives">
+                  <CalendarDays aria-hidden="true" />
+                  Archives
                 </Link>
               </Button>
-            ) : null}
-            <Button asChild variant="outline" size="sm" className="glass">
-              <Link to="/jeu/archives">
-                <CalendarDays aria-hidden="true" />
-                Archives
-              </Link>
-            </Button>
-            <PlayerStatsButton />
-          </div>
-        )}
+              <PlayerStatsButton />
+            </>
+          )}
+        </div>
       </motion.header>
 
       {archive && !finished && (

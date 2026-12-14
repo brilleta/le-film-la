@@ -23,6 +23,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - `src/lib/motion.ts` : variantes et durées d'animation partagées
 - `src/services/aiSearch.ts` : recherche IA (appel `POST /api/ai/search`)
 - `nginx/` : conf nginx (template avec `BACKEND_URL`)
+- Aperçu des liens (Open Graph) : balises dans `index.html` (URL absolues de `lefilmla.brilleta.fr`), images `public/og/site.png` et `public/og/jeu.png` (1200×630) générées depuis `scripts/og/og.html` par `sh scripts/og/render.sh` (Chrome headless) ; `location = /jeu` de nginx remplace les balises par celles du jeu (`sub_filter` : chaînes identiques à `index.html` à garder en phase)
 
 ## Contrat d'API du back
 - `GET /api/movies/search?q=` (films, séries et personnes, `media_type`) / `GET /api/movies/{type}/{id}` (type = `movie` | `tv`) / `GET /api/trending`
@@ -83,6 +84,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - `useDailyGame(info, loggedIn, day)` : anonyme → état dans le `localStorage` (`gameStorage.ts`, clé `le-film-la:daily:<date>`, validée par Zod) ; connecté → partie du back (`info.game`, mise à jour par `setQueryData`). Le composant est remonté (`key`) quand la date ou le compte change
 - `ImportBanner` : connecté, sans partie ce jour-là sur son compte, avec une partie anonyme locale → « Rattacher » (`POST …/import`, le back recalcule) ou « Recommencer » ; la partie locale est effacée dans les deux cas
 - Fin de partie : `GameOver` (film, score, Partager = `shareText.ts`, grille 🟩🟧⬛ sans le film, 10 lignes max. ; compte à rebours sauf en archive), `DayStats` (stats globales), `PlayerStatsPanel` (stats perso, histogramme fait main + tableau `sr-only`). Une archive ne compte ni dans la série ni dans les stats
+- Règles : `HowToPlay` (shadcn `Dialog`, bouton « Comment jouer » visible par tous dans l'en-tête), ouvert tout seul au premier passage sur le jeu du jour pas commencé (clé `le-film-la:daily:how-to-play-seen` dans le `localStorage`) ; exemple rendu avec de vraies `CriterionTile`. Seuils, paliers d'indices et score **recopiés** de la config du back (`daily.compare.*`, `daily.hints.*`, `ScoreCalculator`) : à mettre à jour si elle change
 - Grille des critères : `GuessRow` + `CriterionTile` (retournement Motion décalé, seulement pour l'essai qu'on vient de faire), libellés et formats dans `criteria.ts`
 - Ajouter une route : lancer `pnpm exec vite build` (régénère `routeTree.gen.ts`) avant `pnpm build`, sinon `tsc` échoue
 
