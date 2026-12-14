@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as GuestRouteImport } from './routes/_guest'
+import { Route as JeuRouteImport } from './routes/jeu'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMyListRouteImport } from './routes/_authenticated/my-list'
@@ -20,7 +21,10 @@ import { Route as GuestRegisterRouteImport } from './routes/_guest/register'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
+import { Route as AuthenticatedAdminJeuRouteImport } from './routes/_authenticated/admin_.jeu'
 import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin_.stats'
+import { Route as AuthenticatedJeuDateRouteImport } from './routes/_authenticated/jeu.$date'
+import { Route as AuthenticatedJeuArchivesRouteImport } from './routes/_authenticated/jeu.archives'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +37,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 } as any)
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JeuRoute = JeuRouteImport.update({
+  id: '/jeu',
+  path: '/jeu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -75,14 +84,31 @@ const TvIdRoute = TvIdRouteImport.update({
   path: '/tv/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminJeuRoute = AuthenticatedAdminJeuRouteImport.update({
+  id: '/admin_/jeu',
+  path: '/admin/jeu',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminStatsRoute = AuthenticatedAdminStatsRouteImport.update({
   id: '/admin_/stats',
   path: '/admin/stats',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedJeuDateRoute = AuthenticatedJeuDateRouteImport.update({
+  id: '/jeu/$date',
+  path: '/jeu/$date',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedJeuArchivesRoute =
+  AuthenticatedJeuArchivesRouteImport.update({
+    id: '/jeu/archives',
+    path: '/jeu/archives',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/jeu': typeof JeuRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/my-list': typeof AuthenticatedMyListRoute
@@ -91,10 +117,14 @@ export interface FileRoutesByFullPath {
   '/movie/$id': typeof MovieIdRoute
   '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
+  '/admin/jeu': typeof AuthenticatedAdminJeuRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
+  '/jeu/$date': typeof AuthenticatedJeuDateRoute
+  '/jeu/archives': typeof AuthenticatedJeuArchivesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/jeu': typeof JeuRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/my-list': typeof AuthenticatedMyListRoute
@@ -103,13 +133,17 @@ export interface FileRoutesByTo {
   '/movie/$id': typeof MovieIdRoute
   '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
+  '/admin/jeu': typeof AuthenticatedAdminJeuRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
+  '/jeu/$date': typeof AuthenticatedJeuDateRoute
+  '/jeu/archives': typeof AuthenticatedJeuArchivesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
+  '/jeu': typeof JeuRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/my-list': typeof AuthenticatedMyListRoute
@@ -118,12 +152,16 @@ export interface FileRoutesById {
   '/movie/$id': typeof MovieIdRoute
   '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRoute
+  '/_authenticated/admin_/jeu': typeof AuthenticatedAdminJeuRoute
   '/_authenticated/admin_/stats': typeof AuthenticatedAdminStatsRoute
+  '/_authenticated/jeu/$date': typeof AuthenticatedJeuDateRoute
+  '/_authenticated/jeu/archives': typeof AuthenticatedJeuArchivesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/jeu'
     | '/account'
     | '/admin'
     | '/my-list'
@@ -132,10 +170,14 @@ export interface FileRouteTypes {
     | '/movie/$id'
     | '/person/$id'
     | '/tv/$id'
+    | '/admin/jeu'
     | '/admin/stats'
+    | '/jeu/$date'
+    | '/jeu/archives'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/jeu'
     | '/account'
     | '/admin'
     | '/my-list'
@@ -144,12 +186,16 @@ export interface FileRouteTypes {
     | '/movie/$id'
     | '/person/$id'
     | '/tv/$id'
+    | '/admin/jeu'
     | '/admin/stats'
+    | '/jeu/$date'
+    | '/jeu/archives'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/_guest'
+    | '/jeu'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/my-list'
@@ -158,13 +204,17 @@ export interface FileRouteTypes {
     | '/movie/$id'
     | '/person/$id'
     | '/tv/$id'
+    | '/_authenticated/admin_/jeu'
     | '/_authenticated/admin_/stats'
+    | '/_authenticated/jeu/$date'
+    | '/_authenticated/jeu/archives'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   GuestRoute: typeof GuestRouteWithChildren
+  JeuRoute: typeof JeuRoute
   MovieIdRoute: typeof MovieIdRoute
   PersonIdRoute: typeof PersonIdRoute
   TvIdRoute: typeof TvIdRoute
@@ -191,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof GuestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jeu': {
+      id: '/jeu'
+      path: '/jeu'
+      fullPath: '/jeu'
+      preLoaderRoute: typeof JeuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -249,11 +306,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TvIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/jeu': {
+      id: '/_authenticated/admin_/jeu'
+      path: '/admin/jeu'
+      fullPath: '/admin/jeu'
+      preLoaderRoute: typeof AuthenticatedAdminJeuRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin_/stats': {
       id: '/_authenticated/admin_/stats'
       path: '/admin/stats'
       fullPath: '/admin/stats'
       preLoaderRoute: typeof AuthenticatedAdminStatsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jeu/$date': {
+      id: '/_authenticated/jeu/$date'
+      path: '/jeu/$date'
+      fullPath: '/jeu/$date'
+      preLoaderRoute: typeof AuthenticatedJeuDateRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jeu/archives': {
+      id: '/_authenticated/jeu/archives'
+      path: '/jeu/archives'
+      fullPath: '/jeu/archives'
+      preLoaderRoute: typeof AuthenticatedJeuArchivesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
@@ -263,14 +341,20 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedMyListRoute: typeof AuthenticatedMyListRoute
+  AuthenticatedAdminJeuRoute: typeof AuthenticatedAdminJeuRoute
   AuthenticatedAdminStatsRoute: typeof AuthenticatedAdminStatsRoute
+  AuthenticatedJeuDateRoute: typeof AuthenticatedJeuDateRoute
+  AuthenticatedJeuArchivesRoute: typeof AuthenticatedJeuArchivesRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedMyListRoute: AuthenticatedMyListRoute,
+  AuthenticatedAdminJeuRoute: AuthenticatedAdminJeuRoute,
   AuthenticatedAdminStatsRoute: AuthenticatedAdminStatsRoute,
+  AuthenticatedJeuDateRoute: AuthenticatedJeuDateRoute,
+  AuthenticatedJeuArchivesRoute: AuthenticatedJeuArchivesRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -293,6 +377,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   GuestRoute: GuestRouteWithChildren,
+  JeuRoute: JeuRoute,
   MovieIdRoute: MovieIdRoute,
   PersonIdRoute: PersonIdRoute,
   TvIdRoute: TvIdRoute,

@@ -4,6 +4,8 @@
 
 Application de recherche de films et de séries, avec un mode Classique et un mode IA. Les données passent par un back Spring Boot, dans un repo séparé.
 
+Elle propose aussi **Le film du jour** (`/jeu`) : un film mystère par jour, à trouver en proposant des films comparés sur 13 critères (année, genres, réalisation, casting, box-office…), avec des indices au fil des essais. On peut jouer sans compte ; connecté, la partie suit le joueur sur ses appareils, avec sa série, ses statistiques et les archives des jours passés. Le résultat se partage en grille d'emojis, sans dévoiler le film.
+
 ## Démarrer
 
 Le back doit tourner sur `http://localhost:8080` : `pnpm dev` y redirige `/api`.

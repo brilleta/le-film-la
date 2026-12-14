@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Activity, Bookmark, ChevronDown, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react'
+import { Activity, Bookmark, ChevronDown, Clapperboard, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +20,10 @@ export function AppHeader() {
   return (
     <header className="relative z-20">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <SearchLink />
+        <nav aria-label="Navigation principale" className="flex items-center gap-1">
+          <SearchLink />
+          <GameLink />
+        </nav>
         <AuthSlot />
       </div>
     </header>
@@ -30,13 +33,27 @@ export function AppHeader() {
 // Lien vers la recherche sur toutes les pages sauf l'accueil (compte, admin, stats… n'avaient que le retour arrière).
 function SearchLink() {
   const { pathname } = useLocation()
-  if (pathname === '/') return <span aria-hidden="true" />
+  if (pathname === '/') return null
 
   return (
     <Button asChild variant="ghost" size="sm">
       <Link to="/" search={{ q: '', mode: 'classic' }}>
         <Search aria-hidden="true" />
         Recherche
+      </Link>
+    </Button>
+  )
+}
+
+function GameLink() {
+  const { pathname } = useLocation()
+  const active = pathname === '/jeu'
+
+  return (
+    <Button asChild variant="ghost" size="sm" className={active ? 'text-primary' : undefined}>
+      <Link to="/jeu" aria-current={active ? 'page' : undefined}>
+        <Clapperboard aria-hidden="true" />
+        Le film du jour
       </Link>
     </Button>
   )
