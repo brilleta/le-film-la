@@ -1,0 +1,69 @@
+import { ArrowDown, ArrowUp, Check, CircleHelp, Minus, X } from 'lucide-react'
+import { motion } from 'motion/react'
+import { cn } from '@/lib/utils'
+import { countryName, criterionLabels, directionLabel, emptyText, flag, formatValue, statusMeta } from './criteria'
+import type { Criterion, CriterionStatus } from './types'
+
+const statusIcons: Record<CriterionStatus, typeof Check> = {
+  CORRECT: Check,
+  PARTIAL: Minus,
+  WRONG: X,
+  UNKNOWN: CircleHelp,
+}
+
+interface CriterionTileProps {
+  criterion: Criterion
+  /** Animation de révélation (le dernier essai seulement), décalée selon la position. */
+  revealDelay: number | null
+}
+
+export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
+  const meta = statusMeta[criterion.status]
+  const Icon = statusIcons[criterion.status]
+  const value = formatValue(criterion)
+  const Arrow = criterion.direction === 'HIGHER' ? ArrowUp : ArrowDown
+  const items = criterion.key === 'COUNTRIES'
+    ? criterion.items.map((item) => ({ ...item, label: `${flag(item.label)} ${countryName(item.label)}`.trim() }))
+    : criterion.items
+
+  return (
+    <motion.li
+      initial={revealDelay === null ? false : { rotateX: 90, opacity: 0 }}
+      animate={{ rotateX: 0, opacity: 1 }}
+      transition={{ delay: revealDelay ?? 0, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={cn('flex min-h-20 min-w-0 flex-col gap-1 rounded-xl border p-1.5 text-sm [transform-style:preserve-3d] sm:min-h-24 sm:p-2', meta.className)}
+    >
+      <span className="flex items-center justify-between gap-1 text-[0.65rem] font-semibold tracking-wide uppercase opacity-85 sm:text-[0.7rem]">
+        {criterionLabels[criterion.key]}
+        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      </span>
+      <span className="sr-only">{meta.label} :</span>
+      {value !== null && (
+        <span className="flex items-center gap-1 font-heading text-sm leading-tight font-semibold sm:text-base">
+          <span className="break-words">{value}</span>
+          {criterion.direction && (
+            <>
+              <Arrow className="size-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only">, {directionLabel(criterion.key, criterion.direction)}</span>
+            </>
+          )}
+        </span>
+      )}
+      {items.length > 0 ? (
+        <ul className="flex flex-col gap-0.5 text-xs leading-snug">
+          {items.map((item) => (
+            <li key={item.label} className={cn('break-words', item.common ? 'font-semibold' : 'opacity-70')}>
+              {item.label}
+              {item.common && criterion.status !== 'CORRECT' && <span className="sr-only"> (en commun)</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        value === null && <span className="text-xs opacity-80">{emptyText(criterion)}</span>
+      )}
+      {value !== null && criterion.status === 'UNKNOWN' && (
+        <span className="text-xs opacity-80">Inconnu pour le film du jour</span>
+      )}
+    </motion.li>
+  )
+}
