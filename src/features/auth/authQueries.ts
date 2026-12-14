@@ -82,6 +82,36 @@ export function useLogout() {
   })
 }
 
+/**
+ * Suppression du compte (mot de passe demandé) : le back efface tout et supprime le cookie. Comme une déconnexion,
+ * puis retour à l'accueil (la page compte n'existe plus).
+ */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  return useMutation({
+    mutationKey: [...authMutationKey, 'delete'],
+    mutationFn: (password: string) =>
+      apiFetch<void>('/api/auth/me', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      }),
+    onSuccess: async () => {
+      clearUserScopedQueries(queryClient)
+      queryClient.setQueryData(currentUserKey, null)
+      await router.navigate({ to: '/', search: { q: '', mode: 'classic' } })
+    },
+  })
+}
+
+/** Message affichable pour une erreur de suppression de compte. */
+export function deleteAccountErrorMessage(error: unknown) {
+  if (!(error instanceof ApiError)) return 'Impossible de joindre le service. Vérifie ta connexion.'
+  if (error.code === 'INVALID_PASSWORD') return 'Mot de passe incorrect.'
+  return error.message
+}
+
 /** Message affichable pour une erreur de login ou register. */
 export function authErrorMessage(error: unknown, kind: 'login' | 'register') {
   if (!(error instanceof ApiError)) return 'Impossible de joindre le service. Vérifie ta connexion.'

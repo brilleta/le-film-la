@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import tmdbLogo from '@/assets/tmdb-logo.svg'
 
 export function Footer() {
@@ -13,7 +14,15 @@ export function Footer() {
           <img src={tmdbLogo} alt="The Movie Database (TMDB)" className="h-3" />
         </a>
         <p>This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
-        <p className="shrink-0 sm:ml-auto">
+        <nav aria-label="Informations légales" className="flex shrink-0 gap-3 sm:ml-auto">
+          <Link to="/mentions-legales" className="hover:text-foreground hover:underline underline-offset-4">
+            Mentions légales
+          </Link>
+          <Link to="/confidentialite" className="hover:text-foreground hover:underline underline-offset-4">
+            Confidentialité
+          </Link>
+        </nav>
+        <p className="shrink-0">
           Conçu et développé par{' '}
           <a
             href="https://brilleta.github.io"
