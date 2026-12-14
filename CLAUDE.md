@@ -16,7 +16,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 ## Structure
 - `src/routes/` : routes TanStack Router (ne jamais modifier `routeTree.gen.ts`, il est généré)
 - `src/components/ui/` : composants shadcn (ne pas réécrire, ajouter via la CLI shadcn)
-- `src/components/` : composants partagés ; `src/features/` : composants et logique par fonctionnalité (`search`, `media`, `auth`, `admin`)
+- `src/components/` : composants partagés ; `src/features/` : composants et logique par fonctionnalité (`search`, `media`, `auth`, `admin`, `daily`)
 - `src/lib/api.ts` : client typé du back + `queryOptions` (CSRF géré dans `apiFetch`)
 - `src/features/auth/` : query `/me`, mutations login/register/logout, schémas Zod, formulaires, gestion des 401
 - `src/lib/tmdb/` : types du JSON TMDB relayé tel quel par le back, conversion vers `MediaSummary`/`MediaDetails`, URLs d'images
@@ -73,6 +73,17 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - Note et review (titres vus) : `MyReviewEditor`, sous les boutons de la fiche et dans `MyReviewSheet` (bouton « Noter » de l'onglet Vus). Note via `StarRatingInput` (`src/components/StarRating.tsx`, rôle `slider` : flèches ±0,5, Début/Fin, Suppr ; souris : moitié gauche = demi-étoile, recliquer efface), enregistrée sans toast 600 ms après la dernière saisie (et au démontage), entrée relue dans le cache au moment d'envoyer pour ne pas écraser la review ; review ≤ 2000 avec toast et « Annuler ». Formats dans `src/lib/rating.ts`
 - Avis des membres : `CommunityReviews` sur la fiche (après le casting), query `['community', type, id]` supprimée au login/logout et invalidée par `useMyListChange` ; visiteur → nombre de reviews + lien de connexion ; erreur affichée discrètement (section secondaire) ; admin : bouton « Supprimer » par review avec confirmation (`useRemoveReview` → `DELETE /api/admin/reviews/{id}`, retire le texte seulement, note et statut gardés)
 - `MediaSummary.subtitle` : ligne secondaire des cartes (rôles d'une filmographie, « Vu le … » / « Ajouté le … » dans Ma liste)
+
+## Film du jour
+- Pages : `/jeu` (`DailyGamePage`, tout le monde), `/jeu/archives` (`ArchivesPage`) et `/jeu/$date` (archive, `DailyGamePage date=…`) sous `_authenticated`, `/admin/jeu` (`features/admin/daily/AdminDailyPage`, ADMIN). Contrat complet dans le `CLAUDE.md` du back (section « Film du jour »)
+- **Le film du jour ne doit jamais arriver au front avant la fin de la partie** : ni id, ni titre, ni affiche nette. Les comparaisons sont toutes faites par le back ; l'indice d'affiche est une image déjà floutée par le back (`hintPosterUrl`), floutée en plus en CSS
+- « Aujourd'hui » = date renvoyée par `GET /api/daily/today` (minuit à Paris), jamais l'horloge du navigateur ; `parisTime.ts` ne sert qu'au compte à rebours, qui invalide `['daily']` à minuit
+- Queries (`dailyQueries.ts`) : `dailyGameOptions(day)` (`['daily', 'game', 'today' | date]`), `myStatsOptions`, `myGamesOptions` (infinie, 30 jours par page), `dailyStatsOptions(date)` (relecture à 2 s puis 30 s : les stats globales sont comptées par Kafka) ; toutes sous `['daily']`, supprimées au login/logout
+- `useDailyGame(info, loggedIn, day)` : anonyme → état dans le `localStorage` (`gameStorage.ts`, clé `le-film-la:daily:<date>`, validée par Zod) ; connecté → partie du back (`info.game`, mise à jour par `setQueryData`). Le composant est remonté (`key`) quand la date ou le compte change
+- `ImportBanner` : connecté, sans partie ce jour-là sur son compte, avec une partie anonyme locale → « Rattacher » (`POST …/import`, le back recalcule) ou « Recommencer » ; la partie locale est effacée dans les deux cas
+- Fin de partie : `GameOver` (film, score, Partager = `shareText.ts`, grille 🟩🟧⬛ sans le film, 10 lignes max. ; compte à rebours sauf en archive), `DayStats` (stats globales), `PlayerStatsPanel` (stats perso, histogramme fait main + tableau `sr-only`). Une archive ne compte ni dans la série ni dans les stats
+- Grille des critères : `GuessRow` + `CriterionTile` (retournement Motion décalé, seulement pour l'essai qu'on vient de faire), libellés et formats dans `criteria.ts`
+- Ajouter une route : lancer `pnpm exec vite build` (régénère `routeTree.gen.ts`) avant `pnpm build`, sinon `tsc` échoue
 
 ## Conventions
 - Toujours passer par les composants shadcn existants avant d'en créer

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { Activity, Users } from 'lucide-react'
+import { Activity, Clapperboard, Users } from 'lucide-react'
 
 const linkClass =
-  'inline-flex h-8 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-white/10 data-[status=active]:text-foreground [&_svg]:size-4'
+  'inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-white/10 data-[status=active]:text-foreground [&_svg]:size-4'
 
 /**
  * Par défaut, TanStack Router considère `/admin` actif sur `/admin/stats` (correspondance par préfixe) : d'où `exact`.
@@ -22,6 +22,10 @@ export function AdminNav() {
       <Link to="/admin/stats" search={{ minutes: 15 }} activeOptions={activeOptions} className={linkClass}>
         <Activity aria-hidden="true" />
         Statistiques
+      </Link>
+      <Link to="/admin/jeu" activeOptions={activeOptions} className={linkClass}>
+        <Clapperboard aria-hidden="true" />
+        Film du jour
       </Link>
     </nav>
   )

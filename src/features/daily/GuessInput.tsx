@@ -14,10 +14,11 @@ interface GuessInputProps {
   guessedIds: Set<number>
   pending: boolean
   onGuess: (movie: DailyMovie) => void
+  placeholder?: string
 }
 
 /** Champ d'essai : autocomplétion sur tous les films TMDB (combobox ARIA, flèches + Entrée, Échap pour fermer). */
-export function GuessInput({ guessedIds, pending, onGuess }: GuessInputProps) {
+export function GuessInput({ guessedIds, pending, onGuess, placeholder = 'Propose un film…' }: GuessInputProps) {
   const [value, setValue] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -106,7 +107,7 @@ export function GuessInput({ guessedIds, pending, onGuess }: GuessInputProps) {
           onKeyDown={handleKeyDown}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
-          placeholder="Propose un film…"
+          placeholder={placeholder}
           autoComplete="off"
           maxLength={100}
           enterKeyHint="go"
