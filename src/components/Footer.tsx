@@ -13,6 +13,17 @@ export function Footer() {
           <img src={tmdbLogo} alt="The Movie Database (TMDB)" className="h-3" />
         </a>
         <p>This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+        <p className="shrink-0 sm:ml-auto">
+          Conçu et développé par{' '}
+          <a
+            href="https://brilleta.github.io"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+          >
+            Aurélien Brillet
+          </a>
+        </p>
       </div>
     </footer>
   )
