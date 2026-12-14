@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { FormError } from './AuthCard'
 import { authErrorMessage, useRegister } from './authQueries'
@@ -41,6 +42,14 @@ export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
           </Button>
         )}
       </form.Subscribe>
+      {/* Information au moment de la collecte (RGPD, art. 13) */}
+      <p className="text-xs text-muted-foreground">
+        Ton email sert à te connecter, ton pseudo s'affiche avec tes avis. Tu peux supprimer ton compte et toutes ses
+        données à tout moment.{' '}
+        <Link to="/confidentialite" target="_blank" className="text-foreground underline underline-offset-4">
+          Politique de confidentialité
+        </Link>
+      </p>
     </form>
   )
 }

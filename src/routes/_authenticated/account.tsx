@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { motion } from 'motion/react'
+import { DeleteAccountSection } from '@/features/auth/DeleteAccountSection'
 import { pageItemVariants } from '@/lib/motion'
 
 export const Route = createFileRoute('/_authenticated/account')({
@@ -24,6 +25,9 @@ function AccountPage() {
           <dd className="text-base font-medium">{user.email}</dd>
         </div>
       </motion.dl>
+      <motion.div variants={pageItemVariants}>
+        <DeleteAccountSection />
+      </motion.div>
     </div>
   )
 }
