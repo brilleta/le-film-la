@@ -23,6 +23,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 - `src/lib/motion.ts` : variantes et durées d'animation partagées
 - `src/services/aiSearch.ts` : recherche IA (appel `POST /api/ai/search`)
 - `nginx/` : conf nginx (template avec `BACKEND_URL`)
+- Aperçu des liens (Open Graph) : balises dans `index.html` (URL absolues de `lefilmla.brilleta.fr`), images `public/og/site.png` et `public/og/jeu.png` (1200×630) générées depuis `scripts/og/og.html` par `sh scripts/og/render.sh` (Chrome headless) ; `location = /jeu` de nginx remplace les balises par celles du jeu (`sub_filter` : chaînes identiques à `index.html` à garder en phase)
 
 ## Contrat d'API du back
 - `GET /api/movies/search?q=` (films, séries et personnes, `media_type`) / `GET /api/movies/{type}/{id}` (type = `movie` | `tv`) / `GET /api/trending`

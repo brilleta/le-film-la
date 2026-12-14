@@ -1,0 +1,100 @@
+<!doctype html>
+<!--
+  Source des images d'aperçu des liens (Open Graph, 1200×630) : public/og/site.png et public/og/jeu.png.
+  Regénérer avec scripts/og/render.sh après une modification.
+  ?v=site : accueil (recherche) ; ?v=jeu : le film du jour.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: 'Outfit';
+        src: url('../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Geist';
+        src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background: #0e0f17;
+        color: #f4f4f8;
+        font-family: 'Geist', sans-serif;
+        padding: 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      /* Halos des couleurs de l'appli, comme le fond des pages */
+      body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(600px 400px at 85% 15%, rgb(245 184 61 / 0.22), transparent 70%),
+          radial-gradient(500px 400px at 10% 100%, rgb(110 90 220 / 0.2), transparent 70%);
+      }
+      body > * { position: relative; }
+      .brand { display: flex; align-items: center; gap: 18px; font-family: 'Outfit'; font-size: 30px; font-weight: 600; color: #c9c9d6; }
+      .brand svg { width: 56px; height: 56px; }
+      h1 { font-family: 'Outfit'; font-weight: 800; font-size: 96px; line-height: 1; letter-spacing: -2px; }
+      h1 em { font-style: normal; color: #f5b83d; }
+      .tagline { margin-top: 24px; font-size: 36px; color: #b4b4c4; max-width: 640px; line-height: 1.3; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 26px; color: #8e8ea3; }
+      .pill { padding: 12px 26px; border-radius: 999px; background: #f5b83d; color: #2a1f08; font-weight: 700; font-size: 28px; }
+      /* Grille façon partage : 13 critères par essai */
+      .grid { position: absolute; right: 80px; top: 170px; display: grid; gap: 8px; }
+      .row { display: grid; grid-template-columns: repeat(13, 26px); gap: 6px; }
+      .row span { width: 26px; height: 26px; border-radius: 6px; background: rgb(255 255 255 / 0.1); }
+      .row .c { background: #047857; }
+      .row .p { background: #f5b83d; }
+      body.site .grid { display: none; }
+      body.site .tagline { max-width: 800px; }
+      body.jeu .tagline { max-width: 560px; }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#12131c"/><path fill="#f5b83d" d="M6 13h20v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path fill="#f5b83d" d="m5.4 6.9 19.4-3.4.9 4.9-19.5 3.5z"/><path fill="#12131c" d="m9.5 6.2 2.4 3.9 2.9-.5-2.4-3.9zm6 -1 2.4 3.9 2.9-.5-2.4-3.9z"/></svg>
+      <span id="brand"></span>
+    </div>
+    <div>
+      <h1 id="title"></h1>
+      <p class="tagline" id="tagline"></p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="footer">
+      <span>lefilmla.brilleta.fr</span>
+      <span class="pill" id="cta"></span>
+    </div>
+    <script>
+      const variant = new URLSearchParams(location.search).get('v') === 'jeu' ? 'jeu' : 'site'
+      document.body.className = variant
+      const text = {
+        site: {
+          brand: 'Recherche de films et séries',
+          title: 'Mais Si !<br><em>Le film là !</em>',
+          tagline: 'Décris-le mal, on le trouve quand même.',
+          cta: 'Chercher un film',
+        },
+        jeu: {
+          brand: 'Mais Si ! Le film là !',
+          title: 'Le film<br><em>du jour</em>',
+          tagline: 'Un film mystère par jour. Chaque essai le compare sur 13 critères.',
+          cta: 'Jouer',
+        },
+      }[variant]
+      for (const key of ['brand', 'title', 'tagline', 'cta']) document.getElementById(key).innerHTML = text[key]
+      // Une partie gagnée en 5 essais : de plus en plus de vert jusqu'à la ligne gagnante
+      const rows = ['.....p.......', '.p..cp...p...', 'cp.cc.p.pc..p', 'cccpcc.cpcpc.', 'ccccccccccccc']
+      document.getElementById('grid').innerHTML = rows
+        .map((row) => `<div class="row">${[...row].map((s) => `<span class="${s === '.' ? '' : s}"></span>`).join('')}</div>`)
+        .join('')
+    </script>
+  </body>
+</html>
