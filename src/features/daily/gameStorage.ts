@@ -74,6 +74,14 @@ export function loadGame(date: string): StoredGame | null {
   }
 }
 
+export function removeGame(date: string) {
+  try {
+    localStorage.removeItem(storageKey(date))
+  } catch {
+    // Stockage indisponible : rien à retirer.
+  }
+}
+
 export function saveGame(date: string, game: StoredGame) {
   try {
     localStorage.setItem(storageKey(date), JSON.stringify(game))

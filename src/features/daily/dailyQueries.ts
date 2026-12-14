@@ -1,13 +1,18 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api'
-import type { DailyGameInfo, DailyMovie, GiveUpResponse, GuessResponse } from './types'
+import type { DailyGameInfo, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
 
 export const dailyKey = ['daily'] as const
 
-/** Jeu du jour : numéro et date de Paris (la clé de la partie dans le navigateur). */
+export const dailyTodayKey = [...dailyKey, 'today'] as const
+
+/**
+ * Jeu du jour : numéro et date de Paris (la clé de la partie anonyme dans le navigateur), et la partie enregistrée
+ * d'un joueur connecté. Supprimé au login et au logout avec les autres données du compte.
+ */
 export const dailyTodayOptions = () =>
   queryOptions({
-    queryKey: [...dailyKey, 'today'],
+    queryKey: dailyTodayKey,
     queryFn: ({ signal }) => apiFetch<DailyGameInfo>('/api/daily/today', { signal }),
     staleTime: 5 * 60 * 1000,
   })
@@ -30,10 +35,33 @@ export function postGuess(date: string, tmdbId: number, previousGuesses: number[
   })
 }
 
+export const myStatsKey = [...dailyKey, 'me', 'stats'] as const
+
+export const myStatsOptions = () =>
+  queryOptions({
+    queryKey: myStatsKey,
+    queryFn: ({ signal }) => apiFetch<PlayerStats>('/api/daily/me/stats', { signal }),
+  })
+
+/** Rattache au compte la partie anonyme du jour ; `guesses` du plus ancien au plus récent. */
+export function postImport(date: string, guesses: number[], gaveUp: boolean) {
+  return apiFetch<GameState>(`/api/daily/${date}/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ guesses, gaveUp }),
+  })
+}
+
 export function postGiveUp(date: string) {
   return apiFetch<GiveUpResponse>(`/api/daily/${date}/give-up`, { method: 'POST' })
 }
 
-/** Affiche floutée par le back : jamais l'URL de l'affiche nette avant la fin de la partie. */
-export const hintPosterUrl = (date: string, level: 1 | 2, attempts: number) =>
-  `/api/daily/${date}/hints/poster?${new URLSearchParams({ level: String(level), attempts: String(attempts) })}`
+/**
+ * Affiche floutée par le back : jamais l'URL de l'affiche nette avant la fin de la partie. `attempts` : pour un
+ * anonyme seulement (un connecté est jugé sur sa partie en base).
+ */
+export function hintPosterUrl(date: string, level: 1 | 2, attempts?: number) {
+  const params = new URLSearchParams({ level: String(level) })
+  if (attempts !== undefined) params.set('attempts', String(attempts))
+  return `/api/daily/${date}/hints/poster?${params}`
+}

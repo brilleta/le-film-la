@@ -48,6 +48,31 @@ export interface DailyGameInfo {
   /** AAAA-MM-JJ, jour de jeu à Paris. */
   date: string
   hints: Hints
+  /** Partie enregistrée du joueur connecté ; null pour un anonyme ou s'il n'a pas encore joué. */
+  game: GameState | null
+}
+
+/** Partie d'un joueur connecté, telle que le back l'a enregistrée (elle fait foi). */
+export interface GameState {
+  status: GameStatus
+  /** Du plus récent au plus ancien. */
+  guesses: GuessResult[]
+  attempts: number
+  score: number | null
+  /** Film du jour, seulement une fois la partie terminée. */
+  movie: DailyMovie | null
+}
+
+/** Statistiques du joueur connecté, parties jouées le jour même (archives exclues). */
+export interface PlayerStats {
+  played: number
+  won: number
+  /** Entre 0 et 1. */
+  winRate: number
+  currentStreak: number
+  bestStreak: number
+  /** Victoires par nombre d'essais (clés : nombre d'essais). */
+  distribution: Record<string, number>
 }
 
 export interface GuessResult {

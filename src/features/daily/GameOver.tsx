@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button'
 import { pageItemVariants } from '@/lib/motion'
 import { posterUrl } from '@/lib/tmdb/images'
 import { dailyKey } from './dailyQueries'
-import type { StoredGame } from './gameStorage'
 import { nextParisMidnight } from './parisTime'
 import { formatDuration, useCountdown } from './useCountdown'
+import type { GameView } from './useDailyGame'
 
 const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
 
 /** Fin de partie : film révélé (lien vers sa fiche), score, compte à rebours jusqu'au prochain film. */
-export function GameOver({ game }: { game: StoredGame }) {
+export function GameOver({ game }: { game: GameView }) {
   const queryClient = useQueryClient()
   const [target] = useState(() => nextParisMidnight())
   // À minuit (heure de Paris), on redemande le jeu du jour : la page passe au film suivant.

@@ -29,6 +29,8 @@ function clearUserScopedQueries(queryClient: QueryClient) {
   queryClient.removeQueries({ queryKey: ['admin'] })
   queryClient.removeQueries({ queryKey: ['my-list'] })
   queryClient.removeQueries({ queryKey: ['community'] })
+  // Jeu du film du jour : partie enregistrée et statistiques du compte
+  queryClient.removeQueries({ queryKey: ['daily'] })
 }
 
 /** Les mutations d'auth gèrent elles-mêmes leurs 401 (identifiants invalides). */

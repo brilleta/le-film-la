@@ -1,21 +1,20 @@
 import { Lightbulb, Lock } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { hintPosterUrl } from './dailyQueries'
-import type { StoredGame } from './gameStorage'
+import type { Hints } from './types'
 
 interface HintsPanelProps {
-  date: string
-  game: StoredGame
+  hints: Hints
+  attempts: number
+  /** URL de l'affiche floutée d'un niveau débloqué (null si inconnue). */
+  posterSrc: (level: 1 | 2) => string | null
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
 
 /** Indices débloqués aux paliers : slogan, puis affiche floutée par le back (très floue, puis moins). */
-export function HintsPanel({ date, game }: HintsPanelProps) {
-  const { hints, posterAttempts } = game
-  const attempts = game.guesses.length
+export function HintsPanel({ hints, attempts, posterSrc }: HintsPanelProps) {
   const level = hints.posterLevel === 0 ? null : hints.posterLevel
-  const posterAt = level === null ? undefined : posterAttempts[level]
+  const src = level === null ? null : posterSrc(level)
   const remaining = hints.nextHintAt === null ? null : hints.nextHintAt - attempts
 
   return (
@@ -44,7 +43,7 @@ export function HintsPanel({ date, game }: HintsPanelProps) {
           </p>
         )}
       </div>
-      {level !== null && posterAt !== undefined && (
+      {level !== null && src !== null && (
         <motion.div
           key={level}
           initial={{ opacity: 0, scale: 0.95 }}
@@ -53,7 +52,7 @@ export function HintsPanel({ date, game }: HintsPanelProps) {
         >
           {/* Image de quelques pixels servie par le back : agrandie et adoucie ici, l'affiche nette n'arrive jamais */}
           <img
-            src={hintPosterUrl(date, level, posterAt)}
+            src={src}
             alt={level === 1 ? 'Affiche du film du jour, très floue' : 'Affiche du film du jour, floue'}
             className="size-full scale-110 object-cover blur-[3px]"
           />

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Flag } from 'lucide-react'
 import { motion } from 'motion/react'
 import { ErrorState } from '@/components/ErrorState'
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { currentUserOptions } from '@/features/auth/authQueries'
 import { pageItemVariants } from '@/lib/motion'
 import { statusMeta } from './criteria'
 import { dailyTodayOptions } from './dailyQueries'
@@ -22,47 +24,72 @@ import { GameOver } from './GameOver'
 import { GuessInput } from './GuessInput'
 import { GuessRow } from './GuessRow'
 import { HintsPanel } from './HintsPanel'
+import { ImportBanner } from './ImportBanner'
+import { PlayerStatsButton, PlayerStatsPanel } from './PlayerStatsPanel'
 import type { DailyGameInfo } from './types'
 import { useDailyGame } from './useDailyGame'
 
 const longDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 export function DailyGamePage() {
+  const { data: user, isPending: userPending } = useQuery(currentUserOptions())
   const { data: info, error, refetch } = useQuery(dailyTodayOptions())
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
       {error ? (
         <ErrorState error={error} onRetry={() => void refetch()} />
-      ) : !info ? (
+      ) : !info || userPending ? (
         <GameSkeleton />
       ) : (
-        // Un nouveau jour (minuit à Paris) remonte la partie : nouvel état, nouvelle clé de stockage.
-        <DailyGame key={info.date} info={info} />
+        // Un nouveau jour (minuit à Paris) ou un autre compte remonte la partie : nouvel état, nouvelle source.
+        <DailyGame key={`${info.date}:${user?.id ?? 'anonyme'}`} info={info} loggedIn={Boolean(user)} />
       )}
     </div>
   )
 }
 
-function DailyGame({ info }: { info: DailyGameInfo }) {
-  const { game, guessedIds, revealedId, guess, giveUp } = useDailyGame(info)
+function DailyGame({ info, loggedIn }: { info: DailyGameInfo; loggedIn: boolean }) {
+  const { game, guessedIds, revealedId, guess, giveUp, posterSrc } = useDailyGame(info, loggedIn)
   const finished = game.status !== 'IN_PROGRESS'
   const attempts = game.guesses.length
 
   return (
     <>
-      <motion.header variants={pageItemVariants} className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground first-letter:uppercase">{longDate.format(new Date(info.date))}</p>
-        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-          Le film du jour <span className="text-primary">#{info.number}</span>
-        </h1>
-        <p className="text-muted-foreground">
-          Trouve le film mystère : chaque essai le compare au film proposé, critère par critère.
-        </p>
+      <motion.header variants={pageItemVariants} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground first-letter:uppercase">{longDate.format(new Date(info.date))}</p>
+          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+            Le film du jour <span className="text-primary">#{info.number}</span>
+          </h1>
+          <p className="text-muted-foreground">
+            Trouve le film mystère : chaque essai le compare au film proposé, critère par critère.
+          </p>
+        </div>
+        {loggedIn && <PlayerStatsButton />}
       </motion.header>
 
+      {loggedIn && <ImportBanner info={info} />}
+
       {finished ? (
-        <GameOver game={game} />
+        <>
+          <GameOver game={game} />
+          <motion.section variants={pageItemVariants} className="glass rounded-2xl p-5 sm:p-6" aria-labelledby="my-stats-heading">
+            <h2 id="my-stats-heading" className="mb-4 font-heading text-lg font-semibold">
+              {loggedIn ? 'Mes statistiques' : 'Garde ta série'}
+            </h2>
+            {loggedIn ? (
+              <PlayerStatsPanel highlight={game.status === 'WON' ? attempts : undefined} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                <Link to="/login" search={{ redirect: '/jeu' }} className="font-medium text-foreground underline underline-offset-4">
+                  Connecte-toi
+                </Link>{' '}
+                pour enregistrer tes parties, suivre ta série et rejouer les jours passés.
+              </p>
+            )}
+          </motion.section>
+        </>
       ) : (
         <motion.div variants={pageItemVariants} className="flex flex-col gap-3">
           <GuessInput guessedIds={guessedIds} pending={guess.isPending} onGuess={(movie) => guess.mutate(movie)} />
@@ -75,7 +102,7 @@ function DailyGame({ info }: { info: DailyGameInfo }) {
 
       {!finished && attempts > 0 && (
         <motion.div variants={pageItemVariants}>
-          <HintsPanel date={info.date} game={game} />
+          <HintsPanel hints={game.hints} attempts={attempts} posterSrc={posterSrc} />
         </motion.div>
       )}
 
