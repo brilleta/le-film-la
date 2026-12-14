@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Flag } from 'lucide-react'
+import { CalendarDays, Clapperboard, Flag } from 'lucide-react'
 import { motion } from 'motion/react'
 import { ErrorState } from '@/components/ErrorState'
 import {
@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { currentUserOptions } from '@/features/auth/authQueries'
 import { pageItemVariants } from '@/lib/motion'
 import { statusMeta } from './criteria'
-import { dailyTodayOptions } from './dailyQueries'
+import { dailyGameOptions } from './dailyQueries'
 import { DayStats } from './DayStats'
 import { GameOver } from './GameOver'
 import { GuessInput } from './GuessInput'
@@ -32,9 +32,11 @@ import { useDailyGame } from './useDailyGame'
 
 const longDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-export function DailyGamePage() {
+/** `date` : AAAA-MM-JJ d'une archive (joueur connecté) ; absent pour le jeu du jour. */
+export function DailyGamePage({ date }: { date?: string }) {
+  const day = date ?? 'today'
   const { data: user, isPending: userPending } = useQuery(currentUserOptions())
-  const { data: info, error, refetch } = useQuery(dailyTodayOptions())
+  const { data: info, error, refetch } = useQuery(dailyGameOptions(day))
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
@@ -44,14 +46,15 @@ export function DailyGamePage() {
         <GameSkeleton />
       ) : (
         // Un nouveau jour (minuit à Paris) ou un autre compte remonte la partie : nouvel état, nouvelle source.
-        <DailyGame key={`${info.date}:${user?.id ?? 'anonyme'}`} info={info} loggedIn={Boolean(user)} />
+        <DailyGame key={`${info.date}:${user?.id ?? 'anonyme'}`} info={info} loggedIn={Boolean(user)} day={day} />
       )}
     </div>
   )
 }
 
-function DailyGame({ info, loggedIn }: { info: DailyGameInfo; loggedIn: boolean }) {
-  const { game, guessedIds, revealedId, guess, giveUp, posterSrc } = useDailyGame(info, loggedIn)
+function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boolean; day: string }) {
+  const { game, guessedIds, revealedId, guess, giveUp, posterSrc } = useDailyGame(info, loggedIn, day)
+  const archive = day !== 'today'
   const finished = game.status !== 'IN_PROGRESS'
   const attempts = game.guesses.length
 
@@ -59,7 +62,10 @@ function DailyGame({ info, loggedIn }: { info: DailyGameInfo; loggedIn: boolean 
     <>
       <motion.header variants={pageItemVariants} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground first-letter:uppercase">{longDate.format(new Date(info.date))}</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="first-letter:uppercase">{longDate.format(new Date(info.date))}</span>
+            {archive && <span className="rounded-full border border-white/15 px-2 py-0.5 text-xs">Archive</span>}
+          </p>
           <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
             Le film du jour <span className="text-primary">#{info.number}</span>
           </h1>
@@ -67,21 +73,45 @@ function DailyGame({ info, loggedIn }: { info: DailyGameInfo; loggedIn: boolean 
             Trouve le film mystère : chaque essai le compare au film proposé, critère par critère.
           </p>
         </div>
-        {loggedIn && <PlayerStatsButton />}
+        {loggedIn && (
+          <div className="flex flex-wrap gap-2">
+            {archive ? (
+              <Button asChild variant="outline" size="sm" className="glass">
+                <Link to="/jeu">
+                  <Clapperboard aria-hidden="true" />
+                  Jeu du jour
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild variant="outline" size="sm" className="glass">
+              <Link to="/jeu/archives">
+                <CalendarDays aria-hidden="true" />
+                Archives
+              </Link>
+            </Button>
+            <PlayerStatsButton />
+          </div>
+        )}
       </motion.header>
 
-      {loggedIn && <ImportBanner info={info} />}
+      {archive && !finished && (
+        <motion.p variants={pageItemVariants} className="text-sm text-muted-foreground">
+          Partie d'un jour passé : elle ne compte ni dans ta série ni dans les statistiques.
+        </motion.p>
+      )}
+
+      {loggedIn && !archive && <ImportBanner info={info} />}
 
       {finished ? (
         <>
-          <GameOver game={game} />
+          <GameOver game={game} number={info.number} archive={archive} />
           <DayStats date={info.date} wonIn={game.status === 'WON' ? attempts : null} />
           <motion.section variants={pageItemVariants} className="glass rounded-2xl p-5 sm:p-6" aria-labelledby="my-stats-heading">
             <h2 id="my-stats-heading" className="mb-4 font-heading text-lg font-semibold">
               {loggedIn ? 'Mes statistiques' : 'Garde ta série'}
             </h2>
             {loggedIn ? (
-              <PlayerStatsPanel highlight={game.status === 'WON' ? attempts : undefined} />
+              <PlayerStatsPanel highlight={game.status === 'WON' && !archive ? attempts : undefined} />
             ) : (
               <p className="text-sm text-muted-foreground">
                 <Link to="/login" search={{ redirect: '/jeu' }} className="font-medium text-foreground underline underline-offset-4">
@@ -155,7 +185,7 @@ function GiveUpButton({ pending, onConfirm }: { pending: boolean; onConfirm: () 
         <AlertDialogHeader>
           <AlertDialogTitle>Abandonner la partie ?</AlertDialogTitle>
           <AlertDialogDescription>
-            Le film du jour sera révélé et ton score sera de 0. Tu ne pourras plus jouer aujourd'hui.
+            Le film du jour sera révélé et ton score sera de 0. Tu ne pourras plus rejouer ce film.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

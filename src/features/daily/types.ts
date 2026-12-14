@@ -110,3 +110,21 @@ export interface DailyGlobalStats {
   /** Victoires par nombre d'essais (clés : nombre d'essais). */
   distribution: Record<string, number>
 }
+
+/** Un jour de jeu vu par le joueur connecté (aucun film). */
+export interface ArchiveDay {
+  date: string
+  number: number
+  /** null : pas joué ce jour-là. */
+  status: GameStatus | null
+  attempts: number
+  score: number | null
+  /** Partie commencée après son jour : hors série et statistiques. */
+  archive: boolean
+}
+
+export interface ArchivePage {
+  /** Du plus récent au plus ancien. */
+  days: ArchiveDay[]
+  firstGameDate: string
+}

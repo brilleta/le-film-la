@@ -1,24 +1,29 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Clock, Film, PartyPopper, Flag } from 'lucide-react'
+import { Clock, Film, PartyPopper, Flag, Share2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { pageItemVariants } from '@/lib/motion'
 import { posterUrl } from '@/lib/tmdb/images'
 import { dailyKey } from './dailyQueries'
 import { nextParisMidnight } from './parisTime'
+import { shareText } from './shareText'
 import { formatDuration, useCountdown } from './useCountdown'
 import type { GameView } from './useDailyGame'
 
 const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
 
-/** Fin de partie : film révélé (lien vers sa fiche), score, compte à rebours jusqu'au prochain film. */
-export function GameOver({ game }: { game: GameView }) {
-  const queryClient = useQueryClient()
-  const [target] = useState(() => nextParisMidnight())
-  // À minuit (heure de Paris), on redemande le jeu du jour : la page passe au film suivant.
-  const remaining = useCountdown(target, () => void queryClient.invalidateQueries({ queryKey: dailyKey }))
+interface GameOverProps {
+  game: GameView
+  number: number
+  /** Partie d'un jour passé : pas de compte à rebours. */
+  archive: boolean
+}
+
+/** Fin de partie : film révélé (lien vers sa fiche), score, partage et compte à rebours jusqu'au prochain film. */
+export function GameOver({ game, number, archive }: GameOverProps) {
   const movie = game.movie
   if (!movie) return null
   const won = game.status === 'WON'
@@ -64,14 +69,12 @@ export function GameOver({ game }: { game: GameView }) {
         <p className="font-heading text-4xl font-bold text-primary">
           {game.score ?? 0} <span className="text-lg font-semibold text-muted-foreground">points</span>
         </p>
-        <p className="mt-auto flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="size-4" aria-hidden="true" />
-          Prochain film dans{' '}
-          <time className="font-mono text-foreground tabular-nums" aria-live="off">
-            {formatDuration(remaining)}
-          </time>
-        </p>
-        <div>
+        {!archive && <Countdown />}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => void share(shareText({ number, guesses: game.guesses, won, archive, url: shareUrl() }))}>
+            <Share2 aria-hidden="true" />
+            Partager
+          </Button>
           <Button asChild variant="secondary" size="sm">
             <Link to="/movie/$id" params={{ id: String(movie.tmdbId) }}>
               Voir la fiche du film
@@ -81,4 +84,32 @@ export function GameOver({ game }: { game: GameView }) {
       </div>
     </motion.section>
   )
+}
+
+function Countdown() {
+  const queryClient = useQueryClient()
+  const [target] = useState(() => nextParisMidnight())
+  // À minuit (heure de Paris), on redemande le jeu du jour : la page passe au film suivant.
+  const remaining = useCountdown(target, () => void queryClient.invalidateQueries({ queryKey: dailyKey }))
+  return (
+    <p className="mt-auto flex items-center gap-2 text-sm text-muted-foreground">
+      <Clock className="size-4" aria-hidden="true" />
+      Prochain film dans{' '}
+      <time className="font-mono text-foreground tabular-nums" aria-live="off">
+        {formatDuration(remaining)}
+      </time>
+    </p>
+  )
+}
+
+/** Lien vers le jeu du jour (pas vers l'archive : celui qui reçoit le message n'est pas forcément connecté). */
+const shareUrl = () => `${window.location.origin}/jeu`
+
+async function share(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    toast.success('Résultat copié', { description: 'Colle-le où tu veux : le film n’y figure pas.' })
+  } catch {
+    toast.error('Copie impossible', { description: 'Ton navigateur bloque l’accès au presse-papiers.' })
+  }
 }

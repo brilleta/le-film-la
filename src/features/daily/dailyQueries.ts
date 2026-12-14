@@ -1,20 +1,41 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api'
-import type { DailyGameInfo, DailyGlobalStats, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
+import type { ArchivePage, DailyGameInfo, DailyGlobalStats, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
 
 export const dailyKey = ['daily'] as const
 
-export const dailyTodayKey = [...dailyKey, 'today'] as const
+/** `day` : `today` (le back décide de la date, à l'heure de Paris) ou AAAA-MM-JJ pour une archive. */
+export const dailyGameKey = (day: string) => [...dailyKey, 'game', day] as const
+
+export const dailyTodayKey = dailyGameKey('today')
 
 /**
- * Jeu du jour : numéro et date de Paris (la clé de la partie anonyme dans le navigateur), et la partie enregistrée
+ * Jeu d'un jour : numéro et date de Paris (la clé de la partie anonyme dans le navigateur), et la partie enregistrée
  * d'un joueur connecté. Supprimé au login et au logout avec les autres données du compte.
  */
-export const dailyTodayOptions = () =>
+export const dailyGameOptions = (day: string) =>
   queryOptions({
-    queryKey: dailyTodayKey,
-    queryFn: ({ signal }) => apiFetch<DailyGameInfo>('/api/daily/today', { signal }),
+    queryKey: dailyGameKey(day),
+    queryFn: ({ signal }) => apiFetch<DailyGameInfo>(`/api/daily/${day}`, { signal }),
     staleTime: 5 * 60 * 1000,
+  })
+
+/** Archives du joueur connecté, par tranches de 30 jours en remontant le temps. */
+export const myGamesOptions = () =>
+  infiniteQueryOptions({
+    queryKey: [...dailyKey, 'me', 'games'],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch<ArchivePage>(`/api/daily/me/games${pageParam ? `?${new URLSearchParams({ to: pageParam })}` : ''}`, {
+        signal,
+      }),
+    initialPageParam: '',
+    getNextPageParam: (last) => {
+      const oldest = last.days.at(-1)?.date
+      if (!oldest || oldest <= last.firstGameDate) return undefined
+      const previous = new Date(`${oldest}T00:00:00Z`)
+      previous.setUTCDate(previous.getUTCDate() - 1)
+      return previous.toISOString().slice(0, 10)
+    },
   })
 
 export const dailySearchOptions = (query: string) =>

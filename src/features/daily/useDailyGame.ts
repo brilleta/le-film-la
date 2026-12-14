@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError, errorReference } from '@/lib/api'
-import { dailyTodayKey, hintPosterUrl, myStatsKey, postGiveUp, postGuess } from './dailyQueries'
+import { dailyGameKey, hintPosterUrl, myStatsKey, postGiveUp, postGuess } from './dailyQueries'
 import { loadGame, newGame, saveGame, type StoredGame } from './gameStorage'
 import type { DailyGameInfo, DailyMovie, GameState, GiveUpResponse, GuessResponse } from './types'
 
@@ -49,9 +49,10 @@ function showError(error: unknown) {
 /**
  * Partie du jour. Anonyme : état dans le `localStorage` (clé = date de Paris renvoyée par le back). Connecté :
  * partie enregistrée par le back, gardée dans le cache de la query du jour. Les comparaisons sont toujours faites
- * par le back. Le composant qui l'utilise est remonté quand la date ou le compte change (`key`).
+ * par le back. `day` : la clé de la query du jeu (`today` ou la date d'une archive). Le composant qui l'utilise est remonté quand la date ou le compte change (`key`).
  */
-export function useDailyGame(info: DailyGameInfo, loggedIn: boolean) {
+export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string) {
+  const infoKey = dailyGameKey(day)
   const queryClient = useQueryClient()
   const [local, setLocal] = useState<StoredGame>(() => loadGame(info.date) ?? newGame(info.hints))
   // Essai à animer : seulement celui qu'on vient de faire, pas ceux relus du stockage ou de la base.
@@ -68,7 +69,7 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean) {
     })
 
   const updateServer = (change: (game: GameState) => GameState, hints = info.hints) =>
-    queryClient.setQueryData<typeof info>(dailyTodayKey, (current) =>
+    queryClient.setQueryData<typeof info>(infoKey, (current) =>
       current ? { ...current, hints, game: change(current.game ?? emptyState()) } : current,
     )
 
@@ -78,7 +79,7 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean) {
   const onError = (error: unknown) => {
     showError(error)
     if (loggedIn && error instanceof ApiError && error.status === 409) {
-      void queryClient.invalidateQueries({ queryKey: dailyTodayKey })
+      void queryClient.invalidateQueries({ queryKey: infoKey })
     }
   }
 
