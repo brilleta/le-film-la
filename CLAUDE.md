@@ -76,6 +76,7 @@ Le back Spring Boot est dans un repo séparé. Déploiement : VPS + Dokploy. Le 
 
 ## Film du jour
 - Pages : `/jeu` (`DailyGamePage`, tout le monde), `/jeu/archives` (`ArchivesPage`) et `/jeu/$date` (archive, `DailyGamePage date=…`) sous `_authenticated`, `/admin/jeu` (`features/admin/daily/AdminDailyPage`, ADMIN). Contrat complet dans le `CLAUDE.md` du back (section « Film du jour »)
+- `/admin/jeu` : films masqués par défaut (l'admin joue aussi) ; bouton « Afficher les films » (état local, jamais mémorisé) ou clic sur une case pour un seul jour ; le toast du tirage automatique et le panneau « Changer » ne nomment pas un film masqué. Masquage côté front seulement : l'API admin renvoie les titres
 - **Le film du jour ne doit jamais arriver au front avant la fin de la partie** : ni id, ni titre, ni affiche nette. Les comparaisons sont toutes faites par le back ; l'indice d'affiche est une image déjà floutée par le back (`hintPosterUrl`), floutée en plus en CSS
 - « Aujourd'hui » = date renvoyée par `GET /api/daily/today` (minuit à Paris), jamais l'horloge du navigateur ; `parisTime.ts` ne sert qu'au compte à rebours, qui invalide `['daily']` à minuit
 - Queries (`dailyQueries.ts`) : `dailyGameOptions(day)` (`['daily', 'game', 'today' | date]`), `myStatsOptions`, `myGamesOptions` (infinie, 30 jours par page), `dailyStatsOptions(date)` (relecture à 2 s puis 30 s : les stats globales sont comptées par Kafka) ; toutes sous `['daily']`, supprimées au login/logout

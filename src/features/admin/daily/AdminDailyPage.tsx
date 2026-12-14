@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Dices, Film, Pencil } from 'lucide-react'
+import { Dices, Eye, EyeOff, Film, Pencil } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { ErrorState } from '@/components/ErrorState'
@@ -22,10 +22,21 @@ const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 
 const formatDay = (date: string) => dayFormat.format(new Date(`${date}T00:00:00Z`))
 
-/** Programme du film du jour : jours à venir modifiables, derniers jours avec leurs statistiques. */
+/**
+ * Programme du film du jour : jours à venir modifiables, derniers jours avec leurs statistiques. Les films sont masqués
+ * par défaut (l'admin joue aussi) : tous d'un coup avec le bouton de l'en-tête, ou un seul en cliquant sur sa case.
+ */
 export function AdminDailyPage() {
   const { data, error, refetch } = useQuery(adminDailyOptions())
   const [editing, setEditing] = useState<AdminDailyDay | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  const [shown, setShown] = useState<ReadonlySet<string>>(new Set())
+  const isShown = (day: AdminDailyDay) => showAll || shown.has(day.date)
+  const show = (day: AdminDailyDay) => setShown((previous) => new Set(previous).add(day.date))
+  const toggleAll = () => {
+    setShowAll((previous) => !previous)
+    setShown(new Set())
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
@@ -37,7 +48,13 @@ export function AdminDailyPage() {
             plus.
           </p>
         </div>
-        <AdminNav />
+        <div className="flex flex-wrap items-center gap-2 md:flex-col md:items-end">
+          <Button variant="outline" size="sm" className="glass" aria-pressed={showAll} onClick={toggleAll}>
+            {showAll ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            {showAll ? 'Masquer les films' : 'Afficher les films'}
+          </Button>
+          <AdminNav />
+        </div>
       </motion.header>
 
       {error ? (
@@ -67,7 +84,7 @@ export function AdminDailyPage() {
                   <TableRow key={day.date}>
                     <DayCell day={day} />
                     <TableCell>
-                      <MovieCell day={day} />
+                      <MovieCell day={day} shown={isShown(day)} onShow={() => show(day)} />
                     </TableCell>
                     <TableCell>
                       <SourceBadge day={day} />
@@ -104,7 +121,7 @@ export function AdminDailyPage() {
                   <TableRow key={day.date}>
                     <DayCell day={day} today={day.date === data.today} />
                     <TableCell>
-                      <MovieCell day={day} />
+                      <MovieCell day={day} shown={isShown(day)} onShow={() => show(day)} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{day.stats?.played ?? 0}</TableCell>
                     <TableCell className="text-right tabular-nums">
@@ -121,7 +138,7 @@ export function AdminDailyPage() {
         </>
       )}
 
-      <ForceMovieSheet day={editing} onClose={() => setEditing(null)} />
+      <ForceMovieSheet day={editing} shown={editing !== null && isShown(editing)} onClose={() => setEditing(null)} />
     </div>
   )
 }
@@ -135,8 +152,25 @@ function DayCell({ day, today = false }: { day: AdminDailyDay; today?: boolean }
   )
 }
 
-function MovieCell({ day }: { day: AdminDailyDay }) {
+function MovieCell({ day, shown, onShow }: { day: AdminDailyDay; shown: boolean; onShow: () => void }) {
   if (!day.movie) return <span className="text-sm text-muted-foreground">Pas encore tiré</span>
+  if (!shown) {
+    return (
+      <button
+        type="button"
+        onClick={onShow}
+        className="group flex items-center gap-3 rounded-md text-left text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        aria-label={`Afficher le film du ${formatDay(day.date)}`}
+      >
+        <span className="flex h-12 w-8 items-center justify-center rounded bg-white/8">
+          <EyeOff className="size-4" aria-hidden="true" />
+        </span>
+        <span>
+          Film masqué <span className="underline-offset-4 group-hover:underline">· Afficher</span>
+        </span>
+      </button>
+    )
+  }
   const poster = posterUrl(day.movie.posterPath, 'w185')
   return (
     <Link to="/movie/$id" params={{ id: String(day.movie.tmdbId) }} className="flex items-center gap-3 hover:underline">
@@ -170,7 +204,7 @@ function ResetButton({ date }: { date: string }) {
   )
 }
 
-function ForceMovieSheet({ day, onClose }: { day: AdminDailyDay | null; onClose: () => void }) {
+function ForceMovieSheet({ day, shown, onClose }: { day: AdminDailyDay | null; shown: boolean; onClose: () => void }) {
   const setMovie = useSetDailyMovie()
   return (
     <Sheet open={day !== null} onOpenChange={(open) => !open && onClose()}>
@@ -182,12 +216,12 @@ function ForceMovieSheet({ day, onClose }: { day: AdminDailyDay | null; onClose:
                 Film du jour #{day.number} · {formatDay(day.date)}
               </SheetTitle>
               <SheetDescription>
-                {day.movie?.title ? `Prévu : ${day.movie.title}. ` : ''}Cherche le film à imposer ce jour-là.
+                {day.movie?.title && shown ? `Prévu : ${day.movie.title}. ` : ''}Cherche le film à imposer ce jour-là.
               </SheetDescription>
             </SheetHeader>
             <div className="px-4 pb-6">
               <GuessInput
-                guessedIds={new Set(day.movie ? [day.movie.tmdbId] : [])}
+                guessedIds={new Set(day.movie && shown ? [day.movie.tmdbId] : [])}
                 pending={setMovie.isPending}
                 onGuess={(movie) => setMovie.mutate({ date: day.date, tmdbId: movie.tmdbId }, { onSuccess: onClose })}
                 placeholder="Titre du film…"

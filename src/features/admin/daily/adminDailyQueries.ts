@@ -36,10 +36,10 @@ export function useSetDailyMovie() {
           ? { ...current, upcoming: current.upcoming.map((previous) => (previous.date === day.date ? day : previous)) }
           : current,
       )
-      toast.success(
-        tmdbId === null ? `Tirage automatique : ${day.movie?.title ?? 'nouveau film'}` : `${day.movie?.title} programmé`,
-        { description: `Film du jour #${day.number}` },
-      )
+      // Le film tiré n'est pas nommé : l'admin qui joue ne doit pas se le faire dévoiler
+      toast.success(tmdbId === null ? 'Nouveau film tiré au hasard' : `${day.movie?.title} programmé`, {
+        description: `Film du jour #${day.number}`,
+      })
     },
     onError: showError,
   })
