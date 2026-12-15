@@ -26,8 +26,11 @@ export interface Criterion {
   direction: Direction | null
   /** Valeur du film proposé (année, minutes, note, recettes en dollars, code de langue, saga). */
   value: string | null
-  /** Valeurs du film proposé ; `common` : partagée avec le film du jour. */
-  items: { label: string; common: boolean }[]
+  /**
+   * Valeurs du film proposé ; `common` : partagée avec le film du jour ; `image` : chemin TMDB de la photo d'une
+   * personne (acteurs et équipe), absent sinon et dans les parties jouées avant son ajout.
+   */
+  items: { label: string; common: boolean; image?: string }[]
 }
 
 export interface DailyMovie {
@@ -37,10 +40,46 @@ export interface DailyMovie {
   posterPath: string | null
 }
 
+export type Joker =
+  | 'TITLE'
+  | 'KEYWORDS'
+  | 'TAGLINE'
+  | 'CHARACTERS'
+  | 'FACE_BLURRED'
+  | 'POSTER_BLURRED'
+  | 'STILL'
+  | 'FACE'
+  | 'POSTER'
+
+export interface JokerState {
+  joker: Joker
+  /** Points retirés au score d'une partie gagnée. */
+  cost: number
+  /** Nombre d'essais qui le débloque. */
+  unlockAt: number
+  /** Joker à avoir pris avant (version nette d'une image floue). */
+  requires: Joker | null
+  /** Indice servi en image (`/hints/images/{joker}`). */
+  image: boolean
+  unlocked: boolean
+  used: boolean
+  /** Faux si le film du jour n'a pas cette donnée : le joker ne peut pas être pris. */
+  available: boolean
+}
+
+/** Jokers de la partie et indices révélés (chaque indice texte est null tant que son joker n'est pas pris). */
 export interface Hints {
+  /** Les 9, dans l'ordre des paliers. */
+  jokers: JokerState[]
+  /** Points déjà retirés par les jokers pris. */
+  penalty: number
+  nextUnlockAt: number | null
+  /** Titre masqué : `_` par lettre ou chiffre, espaces et ponctuation gardés. */
+  title: string | null
+  /** Mots-clés TMDB (en anglais). */
+  keywords: string[] | null
   tagline: string | null
-  posterLevel: 0 | 1 | 2
-  nextHintAt: number | null
+  characters: string[] | null
 }
 
 export interface DailyGameInfo {

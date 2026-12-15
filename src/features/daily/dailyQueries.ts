@@ -1,6 +1,17 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api'
-import type { ArchivePage, DailyGameInfo, DailyGlobalStats, DailyMovie, GameState, GiveUpResponse, GuessResponse, PlayerStats } from './types'
+import type {
+  ArchivePage,
+  DailyGameInfo,
+  DailyGlobalStats,
+  DailyMovie,
+  GameState,
+  GiveUpResponse,
+  GuessResponse,
+  Hints,
+  Joker,
+  PlayerStats,
+} from './types'
 
 export const dailyKey = ['daily'] as const
 
@@ -48,11 +59,37 @@ export const dailySearchOptions = (query: string) =>
     placeholderData: keepPreviousData,
   })
 
-export function postGuess(date: string, tmdbId: number, previousGuesses: number[]) {
+/** `previousGuesses` et `jokers` : état d'un anonyme (ignorés par le back pour un connecté). */
+export function postGuess(date: string, tmdbId: number, previousGuesses: number[], jokers: Joker[]) {
   return apiFetch<GuessResponse>(`/api/daily/${date}/guesses`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tmdbId, previousGuesses }),
+    body: JSON.stringify({ tmdbId, previousGuesses, jokers }),
+  })
+}
+
+/** Indices d'un anonyme, calculés par le back d'après l'état de son navigateur (essais faits, jokers pris). */
+export const anonymousHintsKey = (date: string, attempts: number, jokers: Joker[]) =>
+  [...dailyKey, 'hints', date, attempts, jokers.join(',')] as const
+
+export const anonymousHintsOptions = (date: string, attempts: number, jokers: Joker[]) =>
+  queryOptions({
+    queryKey: anonymousHintsKey(date, attempts, jokers),
+    queryFn: async ({ signal }) => {
+      const params = new URLSearchParams({ attempts: String(attempts) })
+      if (jokers.length > 0) params.set('jokers', jokers.join(','))
+      return (await apiFetch<DailyGameInfo>(`/api/daily/${date}?${params}`, { signal })).hints
+    },
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+  })
+
+/** Prend un joker ; `anonymous` : état du navigateur d'un anonyme. Renvoie les indices à jour. */
+export function postJoker(date: string, joker: Joker, anonymous?: { attempts: number; jokers: Joker[] }) {
+  return apiFetch<Hints>(`/api/daily/${date}/jokers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ joker, ...anonymous }),
   })
 }
 
@@ -65,11 +102,11 @@ export const myStatsOptions = () =>
   })
 
 /** Rattache au compte la partie anonyme du jour ; `guesses` du plus ancien au plus récent. */
-export function postImport(date: string, guesses: number[], gaveUp: boolean) {
+export function postImport(date: string, guesses: number[], gaveUp: boolean, jokers: Joker[]) {
   return apiFetch<GameState>(`/api/daily/${date}/import`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ guesses, gaveUp }),
+    body: JSON.stringify({ guesses, gaveUp, jokers }),
   })
 }
 
@@ -91,11 +128,10 @@ export const dailyStatsOptions = (date: string) =>
   })
 
 /**
- * Affiche floutée par le back : jamais l'URL de l'affiche nette avant la fin de la partie. `attempts` : pour un
- * anonyme seulement (un connecté est jugé sur sa partie en base).
+ * Image d'un joker, réduite ou recadrée par le back : jamais l'URL TMDB. `unlockAt` : pour un anonyme seulement (le
+ * back le juge sur le palier) ; fixe, l'URL reste la même d'un essai à l'autre et le navigateur la garde en cache.
  */
-export function hintPosterUrl(date: string, level: 1 | 2, attempts?: number) {
-  const params = new URLSearchParams({ level: String(level) })
-  if (attempts !== undefined) params.set('attempts', String(attempts))
-  return `/api/daily/${date}/hints/poster?${params}`
+export function jokerImageUrl(date: string, joker: Joker, unlockAt?: number) {
+  const query = unlockAt === undefined ? '' : `?${new URLSearchParams({ attempts: String(unlockAt) })}`
+  return `/api/daily/${date}/hints/images/${joker}${query}`
 }

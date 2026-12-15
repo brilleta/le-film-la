@@ -27,6 +27,7 @@ export function GameOver({ game, number, archive }: GameOverProps) {
   const movie = game.movie
   if (!movie) return null
   const won = game.status === 'WON'
+  const usedJokers = game.hints.jokers.filter((joker) => joker.used).length
   const poster = posterUrl(movie.posterPath, 'w342')
 
   return (
@@ -68,10 +69,15 @@ export function GameOver({ game, number, archive }: GameOverProps) {
         </p>
         <p className="font-heading text-4xl font-bold text-primary">
           {game.score ?? 0} <span className="text-lg font-semibold text-muted-foreground">points</span>
+          {usedJokers > 0 && (
+            <span className="ml-2 text-sm font-normal text-muted-foreground">
+              🃏 {usedJokers} joker{usedJokers > 1 ? 's' : ''}
+            </span>
+          )}
         </p>
         {!archive && <Countdown />}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => void share(shareText({ number, guesses: game.guesses, won, archive, url: shareUrl() }))}>
+          <Button size="sm" onClick={() => void share(shareText({ number, guesses: game.guesses, won, archive, jokers: usedJokers, url: shareUrl() }))}>
             <Share2 aria-hidden="true" />
             Partager
           </Button>
