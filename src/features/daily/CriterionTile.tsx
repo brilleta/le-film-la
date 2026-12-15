@@ -1,6 +1,5 @@
-import { ArrowDown, ArrowUp, Check, CircleHelp, Minus, UserRound, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, CircleHelp, Minus, X } from 'lucide-react'
 import { motion } from 'motion/react'
-import { profileUrl } from '@/lib/tmdb/images'
 import { cn } from '@/lib/utils'
 import {
   countryName,
@@ -12,6 +11,7 @@ import {
   peopleCriteria,
   statusMeta,
 } from './criteria'
+import { PersonPhoto } from './PersonPhoto'
 import type { Criterion, CriterionStatus } from './types'
 
 const statusIcons: Record<CriterionStatus, typeof Check> = {
@@ -68,11 +68,11 @@ export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
               className={cn(
                 'break-words',
                 item.common ? 'font-semibold' : 'opacity-70',
-                people && 'flex min-w-0 items-center gap-1.5',
+                people && 'flex min-w-0 items-center gap-1 sm:gap-1.5',
               )}
             >
               {people && <PersonPhoto path={item.image} />}
-              <span className="min-w-0">
+              <span className="min-w-0 hyphens-auto">
                 {item.label}
                 {item.common && criterion.status !== 'CORRECT' && <span className="sr-only"> (en commun)</span>}
               </span>
@@ -89,14 +89,3 @@ export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
   )
 }
 
-/** Photo d'une personne, pour la reconnaître ; silhouette si TMDB n'en a pas (ou partie jouée avant les photos). */
-function PersonPhoto({ path }: { path?: string }) {
-  const src = profileUrl(path ?? null)
-  return src ? (
-    <img src={src} alt="" loading="lazy" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-current/30" />
-  ) : (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/15 ring-1 ring-current/20">
-      <UserRound className="size-4 opacity-70" aria-hidden="true" />
-    </span>
-  )
-}

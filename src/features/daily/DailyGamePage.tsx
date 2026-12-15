@@ -27,6 +27,7 @@ import { GuessRow } from './GuessRow'
 import { HintsPanel } from './HintsPanel'
 import { HowToPlay } from './HowToPlay'
 import { ImportBanner } from './ImportBanner'
+import { MysterySheet } from './MysterySheet'
 import { PlayerStatsButton, PlayerStatsPanel } from './PlayerStatsPanel'
 import type { DailyGameInfo } from './types'
 import { useDailyGame } from './useDailyGame'
@@ -134,6 +135,12 @@ function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boo
             <Legend />
             {attempts > 0 && <GiveUpButton pending={giveUp.isPending} onConfirm={() => giveUp.mutate()} />}
           </div>
+        </motion.div>
+      )}
+
+      {!finished && attempts > 0 && (
+        <motion.div variants={pageItemVariants}>
+          <MysterySheet guesses={game.guesses} />
         </motion.div>
       )}
 

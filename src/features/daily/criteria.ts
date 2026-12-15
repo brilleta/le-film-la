@@ -70,6 +70,10 @@ export function flag(code: string) {
 }
 
 export const countryName = (code: string) => displayName(regionNames, code)
+export const languageName = (code: string) => capitalize(displayName(languageNames, code))
+export const formatRevenue = (dollars: number) => revenueFormat.format(dollars)
+/** `tenths` : note en dixièmes (73 → « 7,3 »). */
+export const formatRating = (tenths: number) => ratingFormat.format(tenths / 10)
 
 /** Valeur principale d'une tuile (critères à une valeur) ; null pour les critères en liste. */
 export function formatValue(criterion: Criterion): string | null {
@@ -81,9 +85,9 @@ export function formatValue(criterion: Criterion): string | null {
     case 'RATING':
       return ratingFormat.format(Number(value))
     case 'REVENUE':
-      return revenueFormat.format(Number(value))
+      return formatRevenue(Number(value))
     case 'LANGUAGE':
-      return capitalize(displayName(languageNames, value))
+      return languageName(value)
     default:
       return value
   }
