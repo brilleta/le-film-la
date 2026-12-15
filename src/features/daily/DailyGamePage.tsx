@@ -24,9 +24,9 @@ import { DayStats } from './DayStats'
 import { GameOver } from './GameOver'
 import { GuessInput } from './GuessInput'
 import { GuessRow } from './GuessRow'
-import { HintsPanel } from './HintsPanel'
 import { HowToPlay } from './HowToPlay'
 import { ImportBanner } from './ImportBanner'
+import { JokersPanel } from './JokersPanel'
 import { MysterySheet } from './MysterySheet'
 import { PlayerStatsButton, PlayerStatsPanel } from './PlayerStatsPanel'
 import type { DailyGameInfo } from './types'
@@ -55,7 +55,7 @@ export function DailyGamePage({ date }: { date?: string }) {
 }
 
 function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boolean; day: string }) {
-  const { game, guessedIds, revealedId, guess, giveUp, posterSrc } = useDailyGame(info, loggedIn, day)
+  const { game, guessedIds, revealedId, guess, giveUp, takeJoker, jokerImage } = useDailyGame(info, loggedIn, day)
   const archive = day !== 'today'
   const finished = game.status !== 'IN_PROGRESS'
   const attempts = game.guesses.length
@@ -146,7 +146,13 @@ function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boo
 
       {!finished && attempts > 0 && (
         <motion.div variants={pageItemVariants}>
-          <HintsPanel hints={game.hints} attempts={attempts} posterSrc={posterSrc} />
+          <JokersPanel
+            hints={game.hints}
+            attempts={attempts}
+            pending={takeJoker.isPending}
+            onUse={(joker) => takeJoker.mutate(joker)}
+            imageSrc={jokerImage}
+          />
         </motion.div>
       )}
 
@@ -163,7 +169,7 @@ function DailyGame({ info, loggedIn, day }: { info: DailyGameInfo; loggedIn: boo
         </motion.ol>
       ) : (
         <motion.p variants={pageItemVariants} className="text-center text-sm text-muted-foreground">
-          Premier indice au bout de 5 essais. Essais illimités : moins tu en fais, plus ton score est haut.
+          Premiers jokers au bout de 3 essais. Essais illimités : moins tu en fais, plus ton score est haut.
         </motion.p>
       )}
     </>

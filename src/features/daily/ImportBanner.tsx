@@ -23,7 +23,7 @@ export function ImportBanner({ info }: { info: DailyGameInfo }) {
   const attach = useMutation({
     mutationFn: () => {
       const guesses = [...(local?.guesses ?? [])].reverse().map((guess) => guess.movie.tmdbId)
-      return postImport(info.date, guesses, local?.status === 'GAVE_UP')
+      return postImport(info.date, guesses, local?.status === 'GAVE_UP', local?.jokers ?? [])
     },
     onSuccess: (game) => {
       queryClient.setQueryData<DailyGameInfo>(dailyTodayKey, (current) => (current ? { ...current, game } : current))

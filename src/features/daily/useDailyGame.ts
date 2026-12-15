@@ -1,10 +1,19 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError, errorReference } from '@/lib/api'
-import { dailyGameKey, hintPosterUrl, myStatsKey, postGiveUp, postGuess } from './dailyQueries'
+import {
+  anonymousHintsKey,
+  anonymousHintsOptions,
+  dailyGameKey,
+  jokerImageUrl,
+  myStatsKey,
+  postGiveUp,
+  postGuess,
+  postJoker,
+} from './dailyQueries'
 import { loadGame, newGame, saveGame, type StoredGame } from './gameStorage'
-import type { DailyGameInfo, DailyMovie, GameState, GiveUpResponse, GuessResponse } from './types'
+import type { DailyGameInfo, DailyMovie, GameState, GiveUpResponse, Hints, Joker } from './types'
 
 /** Partie à afficher, quelle que soit sa source (navigateur ou base). */
 export interface GameView {
@@ -12,21 +21,7 @@ export interface GameView {
   status: StoredGame['status']
   score: number | null
   movie: DailyMovie | null
-  hints: StoredGame['hints']
-}
-
-function withGuess(game: StoredGame, response: GuessResponse): StoredGame {
-  const posterAttempts = { ...game.posterAttempts }
-  if (response.hints.posterLevel >= 1) posterAttempts[1] ??= response.attempts
-  if (response.hints.posterLevel >= 2) posterAttempts[2] ??= response.attempts
-  return {
-    guesses: [response.guess, ...game.guesses],
-    status: response.status,
-    score: response.score,
-    movie: response.movie,
-    hints: response.hints,
-    posterAttempts,
-  }
+  hints: Hints
 }
 
 function withGiveUp<T extends { status: StoredGame['status']; score: number | null; movie: DailyMovie | null }>(
@@ -47,19 +42,27 @@ function showError(error: unknown) {
 }
 
 /**
- * Partie du jour. Anonyme : état dans le `localStorage` (clé = date de Paris renvoyée par le back). Connecté :
- * partie enregistrée par le back, gardée dans le cache de la query du jour. Les comparaisons sont toujours faites
- * par le back. `day` : la clé de la query du jeu (`today` ou la date d'une archive). Le composant qui l'utilise est remonté quand la date ou le compte change (`key`).
+ * Partie du jour. Anonyme : état dans le `localStorage` (clé = date de Paris renvoyée par le back), indices
+ * redemandés au back d'après cet état. Connecté : partie enregistrée par le back, gardée dans le cache de la query du
+ * jour. Les comparaisons sont toujours faites par le back. `day` : la clé de la query du jeu (`today` ou la date d'une
+ * archive). Le composant qui l'utilise est remonté quand la date ou le compte change (`key`).
  */
 export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string) {
   const infoKey = dailyGameKey(day)
   const queryClient = useQueryClient()
-  const [local, setLocal] = useState<StoredGame>(() => loadGame(info.date) ?? newGame(info.hints))
+  const [local, setLocal] = useState<StoredGame>(() => loadGame(info.date) ?? newGame())
   // Essai à animer : seulement celui qu'on vient de faire, pas ceux relus du stockage ou de la base.
   const [revealedId, setRevealedId] = useState<number | null>(null)
 
+  const anonymousHints = useQuery({
+    ...anonymousHintsOptions(info.date, local.guesses.length, local.jokers),
+    enabled: !loggedIn,
+  })
+
   const server = info.game ?? emptyState()
-  const game: GameView = loggedIn ? { ...server, hints: info.hints } : local
+  const game: GameView = loggedIn
+    ? { ...server, hints: info.hints }
+    : { ...local, hints: anonymousHints.data ?? info.hints }
 
   const updateLocal = (change: (game: StoredGame) => StoredGame) =>
     setLocal((previous) => {
@@ -67,6 +70,10 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string
       saveGame(info.date, next)
       return next
     })
+
+  /** Indices renvoyés par le back pour le nouvel état anonyme : pas de relecture. */
+  const cacheAnonymousHints = (attempts: number, jokers: Joker[], hints: Hints) =>
+    queryClient.setQueryData(anonymousHintsKey(info.date, attempts, jokers), hints)
 
   const updateServer = (change: (game: GameState) => GameState, hints = info.hints) =>
     queryClient.setQueryData<typeof info>(infoKey, (current) =>
@@ -85,11 +92,20 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string
 
   const guess = useMutation({
     mutationFn: (movie: DailyMovie) =>
-      postGuess(info.date, movie.tmdbId, loggedIn ? [] : local.guesses.map((previous) => previous.movie.tmdbId)),
+      loggedIn
+        ? postGuess(info.date, movie.tmdbId, [], [])
+        : postGuess(info.date, movie.tmdbId, local.guesses.map((previous) => previous.movie.tmdbId), local.jokers),
     onSuccess: (response) => {
       setRevealedId(response.guess.movie.tmdbId)
       if (!loggedIn) {
-        updateLocal((previous) => withGuess(previous, response))
+        cacheAnonymousHints(response.attempts, local.jokers, response.hints)
+        updateLocal((previous) => ({
+          ...previous,
+          guesses: [response.guess, ...previous.guesses],
+          status: response.status,
+          score: response.score,
+          movie: response.movie,
+        }))
         return
       }
       updateServer(
@@ -107,6 +123,23 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string
     onError,
   })
 
+  const takeJoker = useMutation({
+    mutationFn: (joker: Joker) =>
+      loggedIn
+        ? postJoker(info.date, joker)
+        : postJoker(info.date, joker, { attempts: local.guesses.length, jokers: local.jokers }),
+    onSuccess: (hints, joker) => {
+      if (loggedIn) {
+        updateServer((previous) => previous, hints)
+        return
+      }
+      const jokers = [...local.jokers, joker]
+      cacheAnonymousHints(local.guesses.length, jokers, hints)
+      updateLocal((previous) => ({ ...previous, jokers }))
+    },
+    onError,
+  })
+
   const giveUp = useMutation({
     mutationFn: () => postGiveUp(info.date, loggedIn ? undefined : local.guesses.length),
     onSuccess: (response) => {
@@ -120,14 +153,11 @@ export function useDailyGame(info: DailyGameInfo, loggedIn: boolean, day: string
     onError,
   })
 
-  /** URL de l'affiche floutée du niveau débloqué, stable d'un essai à l'autre (le navigateur la garde en cache). */
-  const posterSrc = (level: 1 | 2) => {
-    if (loggedIn) return hintPosterUrl(info.date, level)
-    const attempts = local.posterAttempts[level]
-    return attempts === undefined ? null : hintPosterUrl(info.date, level, attempts)
-  }
+  /** Image d'un joker pris ; URL stable (le navigateur la garde en cache d'un essai à l'autre). */
+  const jokerImage = (joker: Joker, unlockAt: number) =>
+    jokerImageUrl(info.date, joker, loggedIn ? undefined : unlockAt)
 
   const guessedIds = new Set(game.guesses.map((previous) => previous.movie.tmdbId))
 
-  return { game, guessedIds, revealedId, guess, giveUp, posterSrc }
+  return { game, guessedIds, revealedId, guess, giveUp, takeJoker, jokerImage }
 }

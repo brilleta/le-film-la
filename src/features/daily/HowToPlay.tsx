@@ -49,7 +49,7 @@ const example: Criterion[] = [
 /**
  * Règles du film du jour. S'ouvre seule à la première visite d'un joueur qui n'a pas encore joué (`autoOpen`),
  * puis reste disponible par le bouton « Comment jouer ».
- * Seuils et paliers recopiés de la configuration du back (`daily.compare.*`, `daily.hints.*`, `ScoreCalculator`).
+ * Seuils et paliers recopiés de la configuration du back (`daily.compare.*`, enum `Joker`, `ScoreCalculator`).
  */
 export function HowToPlay({ autoOpen }: { autoOpen: boolean }) {
   const [open, setOpen] = useState(() => autoOpen && !alreadySeen())
@@ -140,8 +140,8 @@ export function HowToPlay({ autoOpen }: { autoOpen: boolean }) {
             Indices et score
           </h3>
           <ul className="flex flex-col gap-1.5 text-muted-foreground">
-            <li>Essais illimités. Bloqué ? Le slogan du film s'affiche après 5 essais, son affiche floutée après 8, plus nette après 12.</li>
-            <li>1 000 points au premier essai, 75 de moins par essai, jamais moins de 100. Abandonner donne 0.</li>
+            <li>Essais illimités. Bloqué ? Des jokers se débloquent au fil des essais : titre masqué et mots-clés dès 3, slogan et personnages dès 5, visage de la tête d'affiche et affiche floue dès 8, image du film et versions plus nettes dès 10. À toi de choisir lesquels prendre.</li>
+            <li>1 000 points au premier essai, 75 de moins par essai, et chaque joker coûte de 75 à 125 points ; jamais moins de 100 si tu trouves. Abandonner donne 0.</li>
             <li>Nouveau film chaque jour à minuit (heure de Paris). Connecté, tu gardes ta série, tes statistiques et les jours passés.</li>
           </ul>
         </section>
