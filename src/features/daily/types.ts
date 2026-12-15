@@ -26,8 +26,11 @@ export interface Criterion {
   direction: Direction | null
   /** Valeur du film proposé (année, minutes, note, recettes en dollars, code de langue, saga). */
   value: string | null
-  /** Valeurs du film proposé ; `common` : partagée avec le film du jour. */
-  items: { label: string; common: boolean }[]
+  /**
+   * Valeurs du film proposé ; `common` : partagée avec le film du jour ; `image` : chemin TMDB de la photo d'une
+   * personne (acteurs et équipe), absent sinon et dans les parties jouées avant son ajout.
+   */
+  items: { label: string; common: boolean; image?: string }[]
 }
 
 export interface DailyMovie {

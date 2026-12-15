@@ -16,6 +16,9 @@ export const criterionLabels: Record<CriterionKey, string> = {
   COLLECTION: 'Saga',
 }
 
+/** Critères dont les valeurs sont des personnes : affichées avec leur photo. */
+export const peopleCriteria = new Set<CriterionKey>(['DIRECTORS', 'CAST', 'COMPOSER', 'WRITERS'])
+
 /**
  * Couleurs des tuiles sur le fond sombre : vert, orange, gris, et pointillés pour l'inconnu. Chaque statut a aussi une
  * icône et un libellé lu par les lecteurs d'écran : la couleur n'est jamais seule à porter l'information.

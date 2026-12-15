@@ -1,7 +1,17 @@
-import { ArrowDown, ArrowUp, Check, CircleHelp, Minus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, CircleHelp, Minus, UserRound, X } from 'lucide-react'
 import { motion } from 'motion/react'
+import { profileUrl } from '@/lib/tmdb/images'
 import { cn } from '@/lib/utils'
-import { countryName, criterionLabels, directionLabel, emptyText, flag, formatValue, statusMeta } from './criteria'
+import {
+  countryName,
+  criterionLabels,
+  directionLabel,
+  emptyText,
+  flag,
+  formatValue,
+  peopleCriteria,
+  statusMeta,
+} from './criteria'
 import type { Criterion, CriterionStatus } from './types'
 
 const statusIcons: Record<CriterionStatus, typeof Check> = {
@@ -22,6 +32,7 @@ export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
   const Icon = statusIcons[criterion.status]
   const value = formatValue(criterion)
   const Arrow = criterion.direction === 'HIGHER' ? ArrowUp : ArrowDown
+  const people = peopleCriteria.has(criterion.key)
   const items = criterion.key === 'COUNTRIES'
     ? criterion.items.map((item) => ({ ...item, label: `${flag(item.label)} ${countryName(item.label)}`.trim() }))
     : criterion.items
@@ -50,11 +61,21 @@ export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
         </span>
       )}
       {items.length > 0 ? (
-        <ul className="flex flex-col gap-0.5 text-xs leading-snug">
+        <ul className={cn('flex flex-col text-xs leading-snug', people ? 'gap-1' : 'gap-0.5')}>
           {items.map((item) => (
-            <li key={item.label} className={cn('break-words', item.common ? 'font-semibold' : 'opacity-70')}>
-              {item.label}
-              {item.common && criterion.status !== 'CORRECT' && <span className="sr-only"> (en commun)</span>}
+            <li
+              key={item.label}
+              className={cn(
+                'break-words',
+                item.common ? 'font-semibold' : 'opacity-70',
+                people && 'flex min-w-0 items-center gap-1.5',
+              )}
+            >
+              {people && <PersonPhoto path={item.image} />}
+              <span className="min-w-0">
+                {item.label}
+                {item.common && criterion.status !== 'CORRECT' && <span className="sr-only"> (en commun)</span>}
+              </span>
             </li>
           ))}
         </ul>
@@ -65,5 +86,17 @@ export function CriterionTile({ criterion, revealDelay }: CriterionTileProps) {
         <span className="text-xs opacity-80">Inconnu pour le film du jour</span>
       )}
     </motion.li>
+  )
+}
+
+/** Photo d'une personne, pour la reconnaître ; silhouette si TMDB n'en a pas (ou partie jouée avant les photos). */
+function PersonPhoto({ path }: { path?: string }) {
+  const src = profileUrl(path ?? null)
+  return src ? (
+    <img src={src} alt="" loading="lazy" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-current/30" />
+  ) : (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/15 ring-1 ring-current/20">
+      <UserRound className="size-4 opacity-70" aria-hidden="true" />
+    </span>
   )
 }

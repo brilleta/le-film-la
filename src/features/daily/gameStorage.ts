@@ -45,7 +45,7 @@ const storedGameSchema = z.object({
           status: z.enum(['CORRECT', 'PARTIAL', 'WRONG', 'UNKNOWN']),
           direction: z.enum(['HIGHER', 'LOWER']).nullable(),
           value: z.string().nullable(),
-          items: z.array(z.object({ label: z.string(), common: z.boolean() })),
+          items: z.array(z.object({ label: z.string(), common: z.boolean(), image: z.string().optional() })),
         }),
       ),
     }),
